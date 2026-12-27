@@ -1,0 +1,53 @@
+{
+  "skills": {
+    "123-java-design-patterns": {
+      "commit": "cde4d1ba66d4cd6436bd9bf421577614846200b9",
+      "computedHash": "3be1ed86692f96c5a4674371b7c9a06a12048686fa62cba079451b56af5c21d5",
+      "installMode": "copy",
+      "skillPath": "skills/123-java-design-patterns/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "java-best-practices": {
+      "commit": "7e2f16381d13cfc6515d2f116aa9995816daac9d",
+      "computedHash": "1a9585f5b6d37df6b4d796b5be45a84f3e173dd3407bc4c93abac0b3a7b5d7ff",
+      "installMode": "copy",
+      "skillPath": "java-best-practices/SKILL.md",
+      "source": "VirtusLab/agent-skills",
+      "sourceType": "github"
+    },
+    "postgresql-table-design": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "c2d9f4b5037b4320be0cc2489eeb287d3147477ae1f48b33f5f897e2c562ed06",
+      "installMode": "copy",
+      "skillPath": "plugins/database-design/skills/postgresql-table-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "spring-boot-skill": {
+      "commit": "e590576810bec72b20ed3d252eac43bfcd602551",
+      "computedHash": "9b0ec7853bd8cda888d5f6211ad3ccc03a21a2dcb01ce369bf3fdb1ca4b546a2",
+      "installMode": "copy",
+      "skillPath": "skills/spring-boot/SKILL.md",
+      "source": "sivaprasadreddy/sivalabs-agent-skills",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "installMode": "copy",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
