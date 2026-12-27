@@ -1,5 +1,6 @@
 ---
 description: "SDD · Dónde estamos: fase actual y siguiente paso"
+disable-model-invocation: true
 ---
 Leé la spec activa (spec.md, plan.md y tasks.md, los que existan) y MEMORY.md. Usá la skill sdd.
 

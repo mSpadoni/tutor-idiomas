@@ -1,5 +1,6 @@
 ---
 description: "SDD · Genera el plan técnico de una spec aprobada"
+disable-model-invocation: true
 ---
 Leé docs/constitution.md, AGENTS.md y la spec activa. Usá la skill sdd. NO escribas código.
 Si la spec no está aprobada o tiene dudas abiertas, pará y avisame.

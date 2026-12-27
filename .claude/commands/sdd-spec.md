@@ -1,5 +1,6 @@
 ---
 description: "SDD · Entrevista y genera la spec (uso: /sdd-spec idea inicial)"
+disable-model-invocation: true
 ---
 NO escribas código en ningún momento. Vamos a redactar la especificación de una funcionalidad nueva. Usá la skill sdd.
 Leé docs/constitution.md, AGENTS.md y MEMORY.md. Si falta alguno, pará y pedime que use /sdd-init.

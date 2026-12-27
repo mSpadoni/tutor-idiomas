@@ -1,5 +1,6 @@
 ---
 description: "SDD · Divide el plan en tareas pequeñas, verificables y numeradas para trabajar en paralelo"
+disable-model-invocation: true
 ---
 A partir de la spec activa y de su plan, generá tasks.md en la misma carpeta, siguiendo la plantilla de la skill sdd. NO escribas código.
 Si el plan no está aprobado, pará y avisame.

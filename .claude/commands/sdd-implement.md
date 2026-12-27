@@ -1,5 +1,6 @@
 ---
 description: "SDD · Implementa UNA tarea, tests primero (uso: /sdd-implement T1.0)"
+disable-model-invocation: true
 ---
 Tarea: $ARGUMENTS
 

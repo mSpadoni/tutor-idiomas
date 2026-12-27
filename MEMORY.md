@@ -3,7 +3,7 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 
 ## Estado actual
 - Etapa de diseño: todavía no hay código. Rama de trabajo: `feature_base`.
-- Listo: `AGENTS.md`, `docs/constitution.md` y los comandos y la skill de SDD. Falta: skill de fechas, MCP y spec 001.
+- Listo: `AGENTS.md`, `docs/constitution.md`, comandos, skills, agentes, AgentOps y MCP. Falta: spec 001.
 
 ## Decisiones (y por qué)
 - Monolito modular, sin microservicios: trabaja una sola persona. Si más adelante se separa algo, el primer candidato es `speech`.
@@ -13,7 +13,7 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 - El nivel de cada palabra se guarda solo en `cards`, para que el lector y las tarjetas nunca muestren niveles distintos.
 - Repaso por niveles, basado en Anki (cada acierto multiplica la espera por 2,5) pero más simple: vista 1, 1 día; vista 2, 3; vista 3, 8; vista 4, 20; vista 5, 50; aprendida, 125 y después 150, que es el máximo.
 - Las tarjetas tienen solo dos botones, "Otra vez" y "Bien": es como el usuario ya usa Anki. "Bien" sube un nivel.
-- "Otra vez" muestra la tarjeta a los 10 minutos y también al día siguiente. Si falla de nuevo en alguna de esas dos, baja un nivel.
+- "Otra vez" muestra la tarjeta a los 10 minutos y también al día siguiente. Si falla de nuevo en alguna de esas dos, baja un nivel. Acertar a los 10 minutos no sube el nivel: solo muestra que la recuerda del rato anterior.
 - Una palabra pasa a aprendida de dos formas: la marca el usuario, o lo hacen las tarjetas al acertar en vista 5.
 - Tarjetas nuevas por día: 20 al empezar, y el usuario puede cambiarlo.
 - `progress` entra en el MVP y guarda cada repaso desde el principio: ese historial no se puede reconstruir después.
@@ -31,4 +31,4 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 - (vacío por ahora)
 
 ## Próximos pasos
-- (vacío por ahora)
+- AgentOps (2026-12-27): `sdd-clarify` ahora separa las dudas que bloquean de las que pueden esperar, porque la revisión de prueba (spec 000) las devolvió mezcladas. Al cerrar la spec 001, mirar con `/agentops 001` cuántos rechazos tienen el motivo "spec poco clara". No hay un valor anterior: la 001 es el punto de partida.

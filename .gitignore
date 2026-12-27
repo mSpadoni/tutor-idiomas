@@ -1,0 +1,7 @@
+# Registro de los agentes y copias de trabajo
+.agentops/
+.claude/worktrees/
+
+# Claves y configuración personal
+.env
+.claude/settings.local.json

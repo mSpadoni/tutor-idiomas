@@ -1,5 +1,6 @@
 ---
 description: "SDD · Nuevo requisito: primero la spec, luego el plan y las tareas (uso: /sdd-change requisito)"
+disable-model-invocation: true
 ---
 Nuevo requisito o cambio: $ARGUMENTS
 

@@ -1,5 +1,6 @@
 ---
 description: "SDD · Valida la spec RF por RF"
+disable-model-invocation: true
 ---
 Recorré la spec activa requisito por requisito. Usá la skill sdd. Para cada RF indicá qué test lo cubre y el resultado de ejecutarlo.
 

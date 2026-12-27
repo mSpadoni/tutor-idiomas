@@ -8,6 +8,14 @@
       "source": "jabrena/plinth",
       "sourceType": "github"
     },
+    "304-frameworks-spring-boot-security": {
+      "commit": "cde4d1ba66d4cd6436bd9bf421577614846200b9",
+      "computedHash": "050a3152f9e50d42453eadaf28e2246e26d5bb24d0d27092495f390101d469af",
+      "installMode": "copy",
+      "skillPath": "skills/304-frameworks-spring-boot-security/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",

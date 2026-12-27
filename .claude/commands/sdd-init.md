@@ -1,5 +1,6 @@
 ---
 description: "SDD, una vez por proyecto. Crea AGENTS.md con preguntas, después MEMORY.md y después la constitución, con una aprobación en cada paso."
+disable-model-invocation: true
 ---
 Idea y reglas iniciales del usuario: $ARGUMENTS
 
