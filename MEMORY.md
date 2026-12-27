@@ -3,7 +3,7 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 
 ## Estado actual
 - Etapa de diseño: todavía no hay código. Rama de trabajo: `feature_base`.
-- Listo: `AGENTS.md` y `docs/constitution.md`. Falta: skill de SDD y spec 001.
+- Listo: `AGENTS.md`, `docs/constitution.md` y los comandos y la skill de SDD. Falta: skill de fechas, MCP y spec 001.
 
 ## Decisiones (y por qué)
 - Monolito modular, sin microservicios: trabaja una sola persona. Si más adelante se separa algo, el primer candidato es `speech`.
