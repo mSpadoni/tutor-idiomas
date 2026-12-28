@@ -45,16 +45,16 @@ backend/
 ```
 cards/
 ├── CardReviewed          aviso "se repasó esta tarjeta". RF-29
-├── ReviewType            AGAIN, GOOD, KNOWN u OVERDUE (atraso)
+├── ReviewType            AGAIN, GOOD o KNOWN
 ├── domain/               LAS REGLAS: Java puro, sin Spring ni base
-│   ├── Card              nivel, próxima fecha, fallo y bajas por atraso
+│   ├── Card              nivel, espera, facilidad, próxima fecha y fallo
 │   ├── Level             nueva, vista 1 a 5, aprendida
-│   ├── ReviewSchedule    qué hace cada botón. RF-16 a 18, 20 a 22, 26, 35
-│   ├── OverduePolicy     cuánto baja por atraso. RF-23 a 25
+│   ├── ReviewSchedule    qué hace cada botón, también con atraso.
+│   │                     RF-16, 17, 20, 22, 23, 26, 35, 37, 39, 40
 │   └── SessionQueue      orden, repeticiones y contador. RF-5, 6, 9, 19
 ├── application/          LOS PASOS de cada acción
 │   ├── GetDeckUseCase          datos de la pantalla inicial. RF-12
-│   ├── OpenSessionUseCase      empieza o retoma. RF-4, 13, 14, 25, 36
+│   ├── OpenSessionUseCase      empieza o retoma. RF-4, 13, 14, 36
 │   ├── AnswerCardUseCase       procesa una respuesta. RF-15, 27, 30, 36
 │   ├── ChangeNewLimitUseCase   cambia las nuevas por día. RF-7, 8
 │   ├── ImportCardsUseCase      carga las tarjetas. RF-1, 2
@@ -91,11 +91,11 @@ services/
 
 ## Datos
 - **`word_card`:** puesto, palabra, IPA, significado, frase, traducción y diccionario consultado.
-- **`card_progress`:** nivel, próxima fecha, fallo sin recuperar, bajas por atraso, fecha de la última baja y día en que se vio por primera vez. Si una tarjeta no tiene fila, es nueva.
+- **`card_progress`:** nivel, espera, facilidad, próxima fecha, fallo sin recuperar y día en que se vio por primera vez. Si una tarjeta no tiene fila, es nueva.
 - **`review_session`:** el día en que empezó, si terminó, su versión y la última respuesta recibida.
 - **`session_card`:** el orden de las tarjetas, cuáles fallaste y cuáles terminaste.
 - **`study_settings`:** nuevas por día, de 1 a 999.
-- **`review_record`:** el historial. La app puede agregar filas, pero no cambiarlas ni borrarlas.
+- **`review_record`:** el historial, con el nivel, la espera y la facilidad antes y después de cada respuesta. La app puede agregar filas, pero no cambiarlas ni borrarlas.
 
 El contenido y el progreso van en tablas separadas, así corregir una frase nunca toca tu avance.
 
@@ -103,28 +103,29 @@ El contenido y el progreso van en tablas separadas, así corregir una frase nunc
 
 ### Las reglas, en pseudocódigo
 ```
-esperas: vista1=1, vista2=3, vista3=8, vista4=20, vista5=30, aprendida=45, máximo=60
+facilidad inicial=2,50, mínima=1,30, máxima=3,00; espera máxima=120
 
-responder(tarjeta, tipo, hoy, esRepetición)
+responder(tarjeta, tipo, hoy, yaFallóEnEstaSesión)
   YA_LA_SÉ:  si hay fallo sin recuperar -> error
-             próxima = hoy + (ya era aprendida ? 60 : 45); nivel = aprendida
-  NUEVA:     nivel = vista1; próxima = hoy+1; falló = (tipo es OTRA_VEZ)
-  BIEN:      si esRepetición -> no cambia nada (ya vuelve mañana)
-             si es aprendida -> próxima = hoy + (falló ? 45 : 60)
-             si no           -> nivel+1; próxima = hoy + espera(nivel)
+             espera = mínimo(120, (es nueva ? 1 : espera) * 3)
+             facilidad = 3,00; nivel = aprendida
+  yaFallóEnEstaSesión: no cambia nada (ya vuelve mañana) y termina acá
+  NUEVA:     nivel = vista1; espera = 1; facilidad = 2,50
+             falló = (tipo es OTRA_VEZ)
+  BIEN:      espera = esperaAlAcertar(espera, facilidad, hoy - próxima)
+             si no es aprendida -> nivel+1, máximo vista5
              falló = no
-  OTRA_VEZ:  si ya había fallado -> nivel-1, mínimo vista1
-             falló = sí; próxima = hoy+1
-  siempre:   se borra la fecha de la última baja
-             si nivel == vista1 -> bajasPorAtraso = 0
+  OTRA_VEZ:  espera = 1; facilidad - 0,20, mínimo 1,30
+             nivel = aprendida ? vista5 : nivel-1, mínimo vista1
+             falló = sí
+  siempre:   próxima = hoy + espera
 
-aplicarAtraso(tarjeta, hoy)
-  base = fecha de la última baja, o próxima (+2 si es aprendida)
-  mientras nivel > vista1:
-    fecha = base + [1, 2, 4, 6, 5][min(bajasPorAtraso, 4)]
-    si fecha > hoy -> cortar
-    nivel-1; bajasPorAtraso+1; base = fecha; avisar con OVERDUE
-  si nivel == vista1 -> bajasPorAtraso = 0
+esperaAlAcertar(espera, facilidad, díasDeAtraso)
+  nueva = espera * facilidad
+  si díasDeAtraso < 3 -> nueva = máximo(nueva, espera + 1)
+  nueva = mínimo(nueva, 120)
+  de 3 a 7 días -> nueva * 0,80;  8 o más -> nueva * 0,60
+  redondear una sola vez, al final; nunca menos que 1
 
 armarCola(pendientes, nuevas)
   la nueva i va después de i * pendientes / nuevas (división entera)
@@ -133,8 +134,8 @@ fallar(cola): sacar la primera e insertarla en min(5, tamaño)
 ```
 
 ### Qué pasa en cada acción
-- **Entrar al repaso:** si hay sesión de hoy, sigue en la misma tarjeta. Si no, cierra la anterior, aplica los atrasos y arma la cola.
-- **Responder:** aplica la regla, mueve la cola, guarda todo junto y avisa a `progress`.
+- **Entrar al repaso:** si hay sesión de hoy, sigue en la misma tarjeta. Si no, cierra la anterior y arma la cola. Las atrasadas no cambian hasta que las respondés.
+- **Responder:** aplica la regla, con el atraso contado hasta el día en que empezó la sesión, mueve la cola, guarda todo junto y avisa a `progress`.
 - **Pasar las 6:00 repasando:** la sesión sigue y cuenta para el día en que empezó, como máximo hasta el cambio de día siguiente. Al salir y volver, empieza la del día nuevo.
 - **Cambiar las nuevas por día:** agrega o saca nuevas de la cola, reabre la sesión si había terminado y deja las falladas en su lugar.
 - **Respuesta repetida:** cada una lleva un id (`answerId`). Si llega dos veces, se registra una sola.
@@ -167,16 +168,19 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 
 ## Decisiones técnicas
 - **Sesión en la base**, en lugar de en `localStorage`, porque se retoma desde cualquier dispositivo y las reglas no dependen de lo que diga el navegador.
-- **Atraso calculado al entrar**, en lugar de una tarea a las 6:00, porque funciona aunque la PC esté apagada.
+- **Atraso calculado al responder**, en lugar de una tarea diaria, porque sale de restar dos fechas: no hay que guardar nada más y funciona aunque la PC esté apagada.
+- **Facilidad guardada como entero** (250 es 2,50), en lugar de un número con decimales, porque los decimales de Java no son exactos y un redondeo podría cambiar la espera en un día.
+- **Nivel y espera por separado**, en lugar de calcular uno a partir del otro, porque la espera sigue a Anki y el nivel es el que muestra el lector.
 - **Historial por aviso (evento)**, en lugar de que `cards` escriba en `progress`, porque respeta los límites entre módulos. Si falla, el aviso queda guardado y se reintenta.
 - **Tarjetas desde un archivo**, en lugar de una migración, porque las migraciones se suben a GitHub y la lista no se publica.
 - **TypeScript**, en lugar de JavaScript, porque avisa mientras se escribe si la pantalla usa mal un dato.
 - **Sin columna de usuario todavía**, en lugar de agregarla vacía: llega con el login.
 - **Zona horaria en la configuración**, en lugar de crear ya el módulo `users`.
 - **El nivel viaja como número en el aviso** (0 nueva, 1 a 5 vista, 6 aprendida), en lugar de usar `Level`, porque `domain/` es interno de `cards`.
+- **El aviso lleva también la espera y la facilidad, antes y después**, en lugar de solo el nivel, porque ese historial no se puede reconstruir. Antes de la primera respuesta, las dos van en 0.
 
 ## Estrategia de tests
-- **Reglas, sin Spring ni base:** los casos de la skill `fechas-y-repasos` y los casos límite de la spec, con la fecha fija. RF-5, 6, 9, 16 a 26, 35
+- **Reglas, sin Spring ni base:** los casos límite de la spec, con la fecha fija. RF-5, 6, 9, 16, 17, 19, 20, 22, 23, 26, 35, 37, 39, 40
 - **Pasos, con repositorios en memoria:** retomar, cruzar las 6:00, cambiar el límite y respuesta repetida. RF-4, 7, 8, 13 a 15, 27, 30, 36
 - **API y base, con una PostgreSQL real:** cada endpoint con su caso correcto y sus errores, el aviso que llega a `progress` y el historial que no se puede modificar. RF-12, 29, 34
 - **Límites entre módulos:** el test de Spring Modulith.
@@ -189,6 +193,6 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - RF-1 a 3: importación, archivo de contenido y su test.
 - RF-4 a 9, 13 a 15, 36: `SessionQueue`, entrar al repaso y cambiar el límite.
 - RF-10 a 12, 28, 31 a 33: pantallas y componentes.
-- RF-16 a 27, 35: `ReviewSchedule`, `OverduePolicy` y responder.
+- RF-16, 17, 19, 20, 22, 23, 26, 27, 35, 37, 39, 40: `ReviewSchedule`, `SessionQueue` y responder.
 - RF-29, 30: aviso, `progress` y `answerId`.
 - RF-34: validación en la pantalla, la API y la base.
