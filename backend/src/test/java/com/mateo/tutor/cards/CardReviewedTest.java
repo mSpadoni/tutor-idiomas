@@ -28,19 +28,77 @@ class CardReviewedTest {
         assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(6, 7));
     }
 
+    /** La espera va de 0 a 120 días antes de responder y de 1 a 120 después: los extremos no tienen que dar error. */
+    @Test
+    void acceptsIntervalsWithinRange() {
+        assertThatNoException().isThrownBy(() -> reviewWithIntervals(0, 1));
+        assertThatNoException().isThrownBy(() -> reviewWithIntervals(120, 120));
+    }
+
+    /** Una espera negativa o mayor que 120 días, antes o después, tiene que dar error. */
+    @Test
+    void rejectsIntervalsOutOfRange() {
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(-1, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(121, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(1, -1));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(1, 121));
+    }
+
+    /** Después de responder, la tarjeta siempre tiene espera: un 0 tiene que dar error. */
+    @Test
+    void rejectsZeroIntervalAfterAnswering() {
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(1, 0));
+    }
+
+    /** La facilidad va de 1,30 a 3,00, y antes de responder también puede ser 0: no tiene que dar error. */
+    @Test
+    void acceptsZeroEaseBeforeAnsweringAndEasesWithinRange() {
+        // La facilidad se escribe por 100, como entero: 130 es 1,30 y 300 es 3,00.
+        assertThatNoException().isThrownBy(() -> reviewWithEases(0, 250));
+        assertThatNoException().isThrownBy(() -> reviewWithEases(130, 300));
+        assertThatNoException().isThrownBy(() -> reviewWithEases(300, 130));
+    }
+
+    /** Una facilidad negativa, entre 0 y 1,30, o mayor que 3,00, antes o después, tiene que dar error. */
+    @Test
+    void rejectsEasesOutOfRange() {
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(-1, 250));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(1, 250));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(129, 250));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(301, 250));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(250, 129));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(250, 301));
+    }
+
+    /** Después de responder, la tarjeta siempre tiene facilidad: un 0 tiene que dar error. */
+    @Test
+    void rejectsZeroEaseAfterAnswering() {
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(250, 0));
+    }
+
     /** Si falta el identificador, el tipo de respuesta o el momento, tiene que dar error. Se prueba uno por vez. */
     @Test
     void rejectsMissingData() {
         assertThatNullPointerException()
-                .isThrownBy(() -> new CardReviewed(null, 1, ReviewType.GOOD, NOW, 1, 2));
+                .isThrownBy(() -> new CardReviewed(null, 1, ReviewType.GOOD, NOW, 1, 2, 1, 3, 250, 250));
         assertThatNullPointerException()
-                .isThrownBy(() -> new CardReviewed(UUID.randomUUID(), 1, null, NOW, 1, 2));
+                .isThrownBy(() -> new CardReviewed(UUID.randomUUID(), 1, null, NOW, 1, 2, 1, 3, 250, 250));
         assertThatNullPointerException()
-                .isThrownBy(() -> new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, null, 1, 2));
+                .isThrownBy(() -> new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, null, 1, 2, 1, 3, 250, 250));
     }
 
     /** Ayuda para los tests: crea un aviso donde solo cambian los niveles. */
     private static CardReviewed reviewWithLevels(int before, int after) {
-        return new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, NOW, before, after);
+        return new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, NOW, before, after, 1, 3, 250, 250);
+    }
+
+    /** Ayuda para los tests: crea un aviso donde solo cambian las esperas, en días. */
+    private static CardReviewed reviewWithIntervals(int before, int after) {
+        return new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, NOW, 1, 2, before, after, 250, 250);
+    }
+
+    /** Ayuda para los tests: crea un aviso donde solo cambian las facilidades, escritas por 100. */
+    private static CardReviewed reviewWithEases(int before, int after) {
+        return new CardReviewed(UUID.randomUUID(), 1, ReviewType.GOOD, NOW, 1, 2, 1, 3, before, after);
     }
 }

@@ -30,7 +30,10 @@ Hoy lo escucha solo un test. En T2.0 lo va a escuchar `progress`, para guardar e
 `backend/src/main/java/com/mateo/tutor/cards/CardReviewed.java`:
 ```java
 public record CardReviewed(
-        UUID reviewId, long cardId, ReviewType type, Instant reviewedAt, int levelBefore, int levelAfter) {
+        UUID reviewId, long cardId, ReviewType type, Instant reviewedAt,
+        int levelBefore, int levelAfter,
+        int intervalBefore, int intervalAfter,
+        int easeBefore, int easeAfter) {
 ```
 
 ## Errores comunes
