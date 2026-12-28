@@ -25,7 +25,7 @@ Cuando un pedido falla:
 - **`@Configuration` y `@Bean`:** métodos que crean beans de clases que no son nuestras, como `Clock`.
 - **`@Value("${...}")`:** lee un valor de `application.yml`. Spring lo convierte al tipo pedido, como `ZoneId`.
 - **`@RestControllerAdvice` y `@ExceptionHandler`:** manejo de errores para todos los controllers, como el middleware `(err, req, res, next)` de Express.
-- **`@Order`:** decide qué manejador se prueba primero. El común va último, porque atrapa cualquier error; el de cada módulo lleva `@Order(0)`.
+- **Un solo manejador:** `ApiErrorHandler` atiende los errores de todos los módulos. Cada error propio hereda de una base de `shared/errors/`, y esa base decide el código: `InvalidDataException` da 400, `NotFoundException` da 404 y `ConflictException` da 409. Si más de un `@ExceptionHandler` sirve, Spring usa el del tipo más cercano al error.
 - **`ProblemDetail`:** clase de Spring con el formato estándar de errores de una API (RFC 9457).
 - **`record`:** clase corta para datos que no cambian. Java genera el constructor, la comparación y los métodos para leer cada campo.
 - **springdoc:** arma la página de Swagger a partir de los controllers. Está en `/swagger-ui.html`.
@@ -42,7 +42,7 @@ A las 5:59 del 10 de marzo, restar 6 horas da las 23:59 del 9: el día es 9. A l
 
 ## Errores comunes
 - **`LocalDate.now()` suelto:** usa la zona del servidor y cambia a medianoche. Hay que pedirle el día a `StudyDay`.
-- **Un error propio llega como 500:** al manejador del módulo le falta `@Order(0)` y respondió el común.
+- **Un error propio llega como 500:** no hereda de ninguna de las tres bases de `shared/errors/`, y Spring lo trató como un error inesperado.
 - **`Could not resolve placeholder 'DB_APP_PASSWORD'`:** falta `infra/.env`.
 - **`Port 8080 was already in use`:** hay otra app en ese puerto, por ejemplo un Keycloak.
 
