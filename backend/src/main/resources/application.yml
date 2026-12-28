@@ -17,10 +17,12 @@ spring:
     # Hibernate comprueba que las tablas coincidan con las clases, pero no las crea: eso es de Flyway.
     hibernate:
       ddl-auto: validate
+    # La conexión con la base no queda abierta hasta terminar la respuesta: se libera antes.
     open-in-view: false
   modulith:
     events:
       jdbc:
+        # La tabla de avisos la crea Flyway (V1__event_publication.sql), no Spring Modulith.
         schema-initialization:
           enabled: false
       # Al arrancar, vuelve a entregar los avisos que quedaron pendientes.

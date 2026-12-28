@@ -25,6 +25,7 @@ class DatabaseSetupTest {
     // @Test: marca un método que JUnit ejecuta como test.
     @Test
     void appConnectsWithItsOwnUserAndNotWithTheOwner() {
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var user = jdbcClient.sql("SELECT current_user").query(String.class).single();
 
         assertThat(user).isEqualTo("tutor_app");

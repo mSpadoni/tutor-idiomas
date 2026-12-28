@@ -32,6 +32,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 // extends ResponseEntityExceptionHandler: hereda de una clase que ya reconoce los errores propios de Spring.
 public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
+    // Logger: escribe mensajes en el registro del servidor. LoggerFactory crea el de esta clase.
     private static final Logger LOG = LoggerFactory.getLogger(ApiErrorHandler.class);
 
     /**
@@ -55,6 +56,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
     @Override
     protected @Nullable ResponseEntity<Object> handleExceptionInternal(
             Exception error, @Nullable Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var problem = ProblemDetail.forStatusAndDetail(status, describeForUser(error));
         return super.handleExceptionInternal(error, problem, headers, status, request);
     }
@@ -72,6 +74,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
     /** Junta en un solo texto los mensajes de todos los campos que fallaron. */
     private static String joinFieldMessages(MethodArgumentNotValidException invalid) {
         // stream: recorre la lista. map y joining hacen lo mismo que map y join en JavaScript.
+        // "Clase::método" es una función corta: en este caso, le pide su mensaje a cada error de la lista.
         return invalid.getBindingResult().getAllErrors().stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(" "));

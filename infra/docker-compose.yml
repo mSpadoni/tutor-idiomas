@@ -17,6 +17,7 @@ services:
       - postgres-data:/var/lib/postgresql
       # Postgres ejecuta esta carpeta una sola vez, cuando la base está vacía.
       - ./postgres/create-app-user.sql:/docker-entrypoint-initdb.d/create-app-user.sql:ro
+    # healthcheck: el comando que Docker repite para saber si la base ya acepta conexiones.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tutor_owner -d tutor"]
       interval: 2s

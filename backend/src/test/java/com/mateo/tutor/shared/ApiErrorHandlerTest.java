@@ -27,6 +27,7 @@ class ApiErrorHandlerTest {
     // @Test: marca un método que JUnit ejecuta como test.
     @Test
     void invalidFieldReturns400WithItsMessage() {
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var response = mvc.post().uri("/limit").contentType(MediaType.APPLICATION_JSON).content("{\"value\": 11}");
 
         assertThat(response).hasStatus(400).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
