@@ -26,6 +26,14 @@ class CardReviewedTest {
     void rejectsLevelsThatDoNotExist() {
         assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(-1, 1));
         assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(6, 7));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(7, 6));
+    }
+
+    /** Después de responder, la tarjeta ya no es nueva: el nivel 1 (vista 1) se acepta y el 0 tiene que dar error. */
+    @Test
+    void rejectsNewLevelAfterAnswering() {
+        assertThatNoException().isThrownBy(() -> reviewWithLevels(0, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(0, 0));
     }
 
     /** La espera va de 0 a 120 días antes de responder y de 1 a 120 después: los extremos no tienen que dar error. */
@@ -74,6 +82,17 @@ class CardReviewedTest {
     @Test
     void rejectsZeroEaseAfterAnswering() {
         assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(250, 0));
+    }
+
+    /** El mensaje del error tiene que decir qué campo está mal, qué valor llegó y qué rango se acepta. */
+    @Test
+    void errorMessageNamesFieldValueAndRange() {
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithLevels(1, 7))
+                .withMessage("levelAfter va de 1 a 6 y llegó 7");
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithIntervals(121, 1))
+                .withMessage("intervalBefore va de 0 a 120 y llegó 121");
+        assertThatIllegalArgumentException().isThrownBy(() -> reviewWithEases(250, 301))
+                .withMessage("easeAfter va de 130 a 300 y llegó 301");
     }
 
     /** Si falta el identificador, el tipo de respuesta o el momento, tiene que dar error. Se prueba uno por vez. */

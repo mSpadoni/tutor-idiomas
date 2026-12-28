@@ -9,14 +9,14 @@ import java.util.UUID;
  *
  * <p>El nivel viaja como número porque el tipo {@code Level} es interno de este módulo.
  * La facilidad viaja como entero, multiplicada por 100, porque los decimales de Java no son exactos.
- * El 0 en la espera y la facilidad vale solo antes de responder: la tarjeta nueva todavía no las tiene.
+ * El 0 en el nivel, la espera y la facilidad vale solo antes de responder: quiere decir que la tarjeta era nueva.
  *
  * @param reviewId       identifica el aviso: si llega dos veces, se guarda una sola
  * @param cardId         la tarjeta que se respondió
  * @param type           qué respondió el usuario
  * @param reviewedAt     el momento exacto en que respondió
  * @param levelBefore    0 nueva, 1 a 5 vista, 6 aprendida
- * @param levelAfter     0 nueva, 1 a 5 vista, 6 aprendida
+ * @param levelAfter     1 a 5 vista, 6 aprendida
  * @param intervalBefore espera en días hasta el próximo repaso: 0 si era nueva, o de 1 a 120
  * @param intervalAfter  espera en días hasta el próximo repaso, de 1 a 120
  * @param easeBefore     facilidad: por cuánto se multiplica la espera al acertar. 0 si era nueva, o de 130 a 300
@@ -29,9 +29,10 @@ public record CardReviewed(
         int intervalBefore, int intervalAfter,
         int easeBefore, int easeAfter) {
 
-    private static final int NEW = 0;
-    private static final int LEARNED = 6;
-    private static final int NOT_SET = 0;
+    // Valor del nivel, la espera y la facilidad de una tarjeta que nunca se respondió.
+    private static final int NEW_CARD = 0;
+    private static final int MIN_SEEN_LEVEL = 1;
+    private static final int LEARNED_LEVEL = 6;
     private static final int MIN_INTERVAL_DAYS = 1;
     private static final int MAX_INTERVAL_DAYS = 120;
     private static final int MIN_EASE = 130;
@@ -46,38 +47,27 @@ public record CardReviewed(
         Objects.requireNonNull(reviewId, "reviewId");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(reviewedAt, "reviewedAt");
-        requireValidLevel(levelBefore);
-        requireValidLevel(levelAfter);
-        // Una tarjeta nueva todavía no tiene espera ni facilidad: por eso, antes de responder, el 0 se acepta.
-        if (intervalBefore != NOT_SET) {
-            requireValidInterval(intervalBefore);
+
+        // Antes de responder, el 0 vale: la tarjeta podía ser nueva.
+        requireInRange("levelBefore", levelBefore, NEW_CARD, LEARNED_LEVEL);
+        requireInRange("intervalBefore", intervalBefore, NEW_CARD, MAX_INTERVAL_DAYS);
+        // La facilidad necesita el if porque entre 0 y 130 no hay valores válidos: un rango de 0 a 300 los aceptaría.
+        if (easeBefore != NEW_CARD) {
+            requireInRange("easeBefore", easeBefore, MIN_EASE, MAX_EASE);
         }
-        if (easeBefore != NOT_SET) {
-            requireValidEase(easeBefore);
-        }
-        // Después de responder no hay excepción: cualquier respuesta le deja a la tarjeta una espera y una facilidad.
-        requireValidInterval(intervalAfter);
-        requireValidEase(easeAfter);
+
+        // Después de responder, el 0 no vale: cualquier respuesta deja un nivel, una espera y una facilidad.
+        requireInRange("levelAfter", levelAfter, MIN_SEEN_LEVEL, LEARNED_LEVEL);
+        requireInRange("intervalAfter", intervalAfter, MIN_INTERVAL_DAYS, MAX_INTERVAL_DAYS);
+        requireInRange("easeAfter", easeAfter, MIN_EASE, MAX_EASE);
     }
 
-    /** Lanza un error si el nivel no está entre 0 (nueva) y 6 (aprendida). */
-    private static void requireValidLevel(int level) {
-        if (level < NEW || level > LEARNED) {
-            throw new IllegalArgumentException("El nivel va de 0 a 6 y llegó " + level);
-        }
-    }
-
-    /** Lanza un error si la espera no está entre 1 y 120 días. */
-    private static void requireValidInterval(int days) {
-        if (days < MIN_INTERVAL_DAYS || days > MAX_INTERVAL_DAYS) {
-            throw new IllegalArgumentException("La espera va de 1 a 120 días y llegó " + days);
-        }
-    }
-
-    /** Lanza un error si la facilidad no está entre 130 (1,30) y 300 (3,00). */
-    private static void requireValidEase(int ease) {
-        if (ease < MIN_EASE || ease > MAX_EASE) {
-            throw new IllegalArgumentException("La facilidad va de 130 a 300 y llegó " + ease);
+    /** Lanza un error si el valor no está entre el mínimo y el máximo. Los dos extremos se aceptan. */
+    private static void requireInRange(String field, int value, int min, int max) {
+        if (value < min || value > max) {
+            // IllegalArgumentException, y no una base de shared/errors: un aviso imposible es una falla del código,
+            // no del usuario. Termina en un 500 y este detalle queda solo en el registro del servidor.
+            throw new IllegalArgumentException(field + " va de " + min + " a " + max + " y llegó " + value);
         }
     }
 }
