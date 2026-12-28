@@ -11,5 +11,6 @@ Idea inicial: $ARGUMENTS
 2. Con mis respuestas, generá specs/NNN-nombre/spec.md siguiendo la plantilla de la skill sdd, con los requisitos en EARS y "Estado: borrador". NNN es el número que sigue en specs/.
 3. Solo el QUÉ y el POR QUÉ: nada de stack, arquitectura ni nombres de archivos. Eso irá en el plan.
 4. Lo que no sepas, marcalo como [NECESITA ACLARACIÓN]. No lo inventes.
+5. Escribí la parte "La spec" de explicacion.md, en la misma carpeta, con su plantilla.
 
-Al terminar, decime solo dónde quedó, cuántos requisitos tiene y qué dudas siguen abiertas. El siguiente paso es /sdd-clarify.
+Al terminar, mostrame esa explicación completa, y decime dónde quedó la spec y qué dudas siguen abiertas. El siguiente paso es /sdd-clarify.

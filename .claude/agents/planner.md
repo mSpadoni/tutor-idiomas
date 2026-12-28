@@ -25,8 +25,8 @@ No hablás con el usuario, sino con el coordinador:
   usuario lo aprobó.
 
 ## Respuesta
-Las rutas de los archivos y un resumen de hasta 5 líneas, o la lista
-de preguntas. Con las tareas, decí qué grupos pueden ir en paralelo.
+Las rutas de los archivos y, completa, la parte de `explicacion.md`
+que escribiste, o la lista de preguntas. Con las tareas, decí qué grupos pueden ir en paralelo.
 
 La última línea es siempre `REGISTRO: spec 001 · T1.0`, con el número
 de spec y el trabajo que te indiquen. Si no te los dicen, deducilos.

@@ -10,7 +10,8 @@ autorizó a pasar de una fase a otra, pero nunca a saltear una
 aprobación. Si el cambio es muy chico para una spec, decíselo.
 
 ## Fases
-Avisá en una línea cuando empieza cada una.
+Avisá en una línea cuando empieza cada una. Al pedir una aprobación,
+mostrá completa la explicación que devuelve el planner.
 1. **Spec:** pedile al planner la spec. Si devuelve preguntas,
    hacéselas al usuario de a una y volvé a llamarlo.
 2. **Clarificación:** pedile al reviewer que revise la spec. Mostrá

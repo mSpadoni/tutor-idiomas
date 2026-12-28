@@ -25,6 +25,7 @@ Están en `.claude/skills/sdd/plantillas/`. Para crear un archivo, copiá su pla
 - `specs/NNN-nombre/spec.md`: `plantilla-spec.md`
 - `specs/NNN-nombre/plan.md`: `plantilla-plan.md`
 - `specs/NNN-nombre/tasks.md`: `plantilla-tasks.md`
+- `specs/NNN-nombre/explicacion.md`: `plantilla-explicacion.md`
 
 ## Reglas
 - Se aprueban la spec (al terminar `sdd-clarify`), el plan y las tareas. Sin esa aprobación explícita del usuario, no se pasa a la fase siguiente.
@@ -35,6 +36,7 @@ Están en `.claude/skills/sdd/plantillas/`. Para crear un archivo, copiá su pla
 - Un cambio va primero en la spec, después en el plan y las tareas, y por último en el código.
 - Si un documento contradice a `docs/constitution.md`, manda la constitución. Avisá el conflicto.
 - Los comandos de tests y lint, la estructura y las convenciones están en `AGENTS.md`. No los supongas.
+- `explicacion.md` cuenta la spec, el plan y las tareas en simple, para que el usuario apruebe sin leer todo. No manda: si contradice a los otros, valen los otros. Se actualiza cada vez que uno cambia.
 - Al terminar cada fase, actualizá `MEMORY.md`.
 
 ## Tareas en paralelo

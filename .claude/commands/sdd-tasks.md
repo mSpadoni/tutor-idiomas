@@ -18,4 +18,6 @@ Numeralas como Tx.y:
 - Dos grupos en paralelo no pueden tocar los mismos archivos. Si los tocan, van en el mismo grupo.
 - No separes en grupos por separar: si todo depende de todo, usá uno solo.
 
-Mostrame las tareas, decime cuántos agentes pueden trabajar a la vez y esperá mi aprobación.
+Después escribí la parte "Las tareas" de explicacion.md, con su plantilla.
+
+Mostrame esa explicación completa, no las tareas, y decime dónde quedó tasks.md y cuántos agentes pueden trabajar a la vez. Esperá mi aprobación.
