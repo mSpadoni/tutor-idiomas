@@ -22,7 +22,8 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
 ## Comandos (desde la spec 001)
 - Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test`
 ## Convenciones
-- Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios (explican el porqué), commits y documentación en español.
+- Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios, commits y documentación en español.
+- Cada clase, método y test lleva arriba un comentario corto y simple que dice qué hace (en un test, qué comprueba y qué tiene que pasar). Dentro del código, los comentarios explican el porqué. Las anotaciones y los conceptos nuevos se explican en una línea la primera vez que aparecen en cada archivo.
 - Patrones de diseño comunes, solo si resuelven un problema. Cada endpoint se documenta en Swagger. Interfaz pensada primero para celular, con componentes reutilizables y contraste WCAG AA.
 - Cada módulo tiene su carpeta `errors/` con sus errores y su manejador (400, 404, 409). Los controllers no tienen reglas ni try/catch.
 ## Modo tutor

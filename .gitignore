@@ -5,3 +5,9 @@
 # Claves y configuración personal
 .env
 .claude/settings.local.json
+
+# Contenido de las tarjetas: no se publica (spec 001)
+/content/
+
+# Archivos que genera Maven
+target/
