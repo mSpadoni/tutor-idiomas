@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: tutor
+  config:
+    # Las claves salen de infra/.env, que no se sube a Git, o de variables de entorno.
+    # La ruta es relativa a backend/, desde donde Maven ejecuta la app.
+    import: "optional:file:../infra/.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/tutor
+    username: tutor_app
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    # Solo las migraciones usan al dueño de las tablas.
+    user: tutor_owner
+    password: ${DB_OWNER_PASSWORD}
+  jpa:
+    # Hibernate comprueba que las tablas coincidan con las clases, pero no las crea: eso es de Flyway.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false
+      # Al arrancar, vuelve a entregar los avisos que quedaron pendientes.
+      republish-outstanding-events-on-restart: true
+
+server:
+  # Solo desde esta PC: todavía no hay login.
+  address: 127.0.0.1
+  port: 8080
+
+tutor:
+  time-zone: America/Argentina/Buenos_Aires
+  cards:
+    # No se sube a Git. Si no está, se usan las tarjetas de muestra.
+    file: file:../content/cards.json

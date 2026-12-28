@@ -22,7 +22,8 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
 ## Comandos (desde la spec 001)
 - Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test`
 ## Convenciones
-- Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios (explican el porqué), commits y documentación en español.
+- Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios, commits y documentación en español.
+- Cada clase, método y test lleva arriba un comentario corto y simple que dice qué hace (en un test, qué comprueba y qué tiene que pasar). Dentro del código, los comentarios explican el porqué. Las anotaciones y los conceptos nuevos se explican en una línea la primera vez que aparecen en cada archivo.
 - Patrones de diseño comunes, solo si resuelven un problema. Cada endpoint se documenta en Swagger. Interfaz pensada primero para celular, con componentes reutilizables y contraste WCAG AA.
 - Cada módulo tiene su carpeta `errors/` con sus errores y su manejador (400, 404, 409). Los controllers no tienen reglas ni try/catch.
 ## Modo tutor
@@ -32,8 +33,10 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
 - Si el usuario pide "sin modo tutor", no expliques en el chat, pero guardá igual la explicación en su archivo.
 ## Reglas de dominio
 - Estados de una palabra: nueva (azul), vista de 1 a 5 (resaltada) y aprendida (sin resaltar). A mayor nivel, menos repasos; la aprendida también se repasa.
-- El lector muestra cada palabra con el color de su nivel y permite cambiarlo al tocarla. Las tarjetas muestran el mismo nivel: se guarda solo en `cards`.
-- El primer fallo no baja el nivel. Un segundo fallo en la misma sesión o en la del día siguiente lo baja en 1. Cada repaso se guarda como un registro nuevo. Las fechas se calculan con el "hoy" de la zona horaria del usuario.
+- El lector muestra cada palabra con el color de su nivel y permite cambiarlo al tocarla. Las tarjetas usan el mismo nivel, pero no lo muestran: se guarda solo en `cards`.
+- El primer fallo no baja el nivel. Desde el segundo, cada uno lo baja en 1, hasta vista 1, aunque hayan pasado varios días, hasta que haya un "Bien" en una sesión posterior.
+- Una tarjeta que no se repasa a tiempo también baja sola, de a un nivel. Las aprendidas tienen 2 días de margen. Los números están en la skill `fechas-y-repasos`.
+- Cada repaso y cada baja por atraso se guarda como un registro nuevo. Las fechas se calculan con el "hoy" de la zona horaria del usuario, que empieza a las 6:00.
 ## Memoria
 - Al empezar, leé `MEMORY.md`. Al terminar, actualizalo: estado, decisiones con su porqué y errores a evitar. Máximo 50 líneas, sin claves ni datos personales.
 - Si algo de `MEMORY.md` pasa a ser una regla permanente, proponé moverlo a este archivo en lugar de dejarlo allá.

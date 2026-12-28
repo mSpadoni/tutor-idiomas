@@ -15,4 +15,6 @@ Generá plan.md, en la carpeta de la spec, siguiendo la plantilla de la skill sd
 Todo debe respetar la constitución y cubrir todos los RF. Marcá qué RF cubre cada parte.
 Si una sección de la plantilla no aplica a este proyecto, sacala. Si falta una, agregala.
 
-Mostrame el plan y esperá mi aprobación.
+Después escribí la parte "El plan" de explicacion.md, con su plantilla.
+
+Mostrame esa explicación completa, no el plan, y decime dónde quedó plan.md. Esperá mi aprobación.

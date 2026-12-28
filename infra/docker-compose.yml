@@ -1,0 +1,27 @@
+name: tutor-idiomas
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: tutor
+      # Dueño de las tablas: solo lo usan las migraciones de Flyway.
+      POSTGRES_USER: tutor_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Falta infra/.env. Copiá infra/.env.example}
+      # La lee create-app-user.sql para crear el usuario de la app.
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Falta infra/.env. Copiá infra/.env.example}
+    ports:
+      # Solo desde esta PC: todavía no hay login.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      # Postgres ejecuta esta carpeta una sola vez, cuando la base está vacía.
+      - ./postgres/create-app-user.sql:/docker-entrypoint-initdb.d/create-app-user.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tutor_owner -d tutor"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

@@ -15,4 +15,4 @@ No propongas soluciones todavía: solo detectá. Formato: una lista numerada, en
 - **Pueden esperar:** el resto, en una línea cada una.
 No repitas como hueco algo que ya está definido en AGENTS.md o en MEMORY.md.
 
-Después esperá mis respuestas, corregí la spec y mostrámela completa. Pasa a "Estado: aprobada" solo si te lo digo y no quedan dudas abiertas.
+Después esperá mis respuestas, corregí la spec y su parte de explicacion.md. Mostrame la explicación completa y una lista de lo que cambió en la spec. Pasa a "Estado: aprobada" solo si te lo digo y no quedan dudas abiertas.
