@@ -16,7 +16,7 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
     │   ├── reader/                capas · MVP
     │   ├── progress/              MVC + CQRS · MVP
     │   ├── phonetics/ (MVC), llm/, speech/ (hexagonal) · después
-    │   └── shared/                formato común de errores
+    │   └── shared/                errores base (errors/) y su manejador
     └── test/java/com/mateo/tutor/<módulo>/   tests de cada módulo
 ```
 ## Comandos (desde la spec 001)
@@ -25,7 +25,7 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
 - Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios, commits y documentación en español.
 - Cada clase, método y test lleva arriba un comentario corto y simple que dice qué hace (en un test, qué comprueba y qué tiene que pasar). Dentro del código, los comentarios explican el porqué. Las anotaciones y los conceptos nuevos se explican en una línea la primera vez que aparecen en cada archivo.
 - Patrones de diseño comunes, solo si resuelven un problema. Cada endpoint se documenta en Swagger. Interfaz pensada primero para celular, con componentes reutilizables y contraste WCAG AA.
-- Cada módulo tiene su carpeta `errors/` con sus errores y su manejador (400, 404, 409). Los controllers no tienen reglas ni try/catch.
+- Cada módulo tiene su carpeta `errors/` con sus errores, que heredan de las bases de `shared/errors/` (400, 404, 409). Los atiende un solo manejador, `ApiErrorHandler`. Los controllers no tienen reglas ni try/catch.
 ## Modo tutor
 - El usuario está aprendiendo este stack. Explicá en español, con detalle y sin analogías. Ya conoce Node.js, Express, React, MongoDB y Keycloak: compará con eso cuando ayude.
 - Antes de cada tarea: qué vas a hacer, con qué tecnología, por qué así y qué alternativa había. Al terminar: qué hace cada archivo, cada anotación o concepto nuevo y el recorrido de los datos.

@@ -17,7 +17,7 @@ El nivel va aparte de la espera. La primera respuesta pasa la palabra a vista 1,
 
 Quedan para la spec 002: deshacer, audio, tabla de estado y los otros mazos. Tampoco hay login: la usás solo vos, en tu PC.
 
-**Para decidir:** nada, ya están aprobados la spec, el plan y las tareas.
+**Para decidir:** nada. La spec, el plan y las tareas están aprobados, también los errores comunes (grupo 7).
 
 ## El plan
 Hay tres piezas. La **pantalla** (React) muestra la tarjeta y avisa qué botón tocaste. El **servidor** (Spring Boot) decide el nivel y la próxima fecha. La **base de datos** (PostgreSQL) guarda todo.
@@ -35,7 +35,12 @@ Las reglas están en una carpeta aparte, sin nada de Spring ni de la base. Por e
 
 Las tarjetas se escriben en un archivo que no se sube a GitHub. Al arrancar, la app lo lee y las copia a la base.
 
+**Los errores.** Lo común está en `shared/errors/`: tres errores base, uno para "dato no válido" (400), otro para "no existe" (404) y otro para "ahora no se puede" (409). Cada módulo tiene en su `errors/` los suyos, que heredan de una de esas bases y agregan su mensaje. Un solo manejador, en `shared`, atiende a las tres bases, así que un error nuevo ya sale con su código sin tocar nada más.
+
+Un aviso `CardReviewed` con datos imposibles es distinto: es una falla del código, no del usuario. Sigue dando un 500 con un mensaje general.
+
 **Decisiones importantes:**
+- Los errores base van en `shared` y los de cada módulo quedan en su módulo. La alternativa era un manejador por módulo, pero todos repetirían el mismo código.
 - La sesión se guarda en la base y no en el navegador. Así podés cerrar y seguir donde estabas.
 - El atraso se calcula cuando respondés, restando dos fechas, así que no importa si la PC estuvo apagada.
 - La facilidad se guarda como número entero (250 es 2,50), para que el redondeo sea siempre exacto.
@@ -48,11 +53,13 @@ Las tarjetas se escriben en un archivo que no se sube a GitHub. Al arrancar, la 
 **Conviene que leas vos:** "Las reglas, en pseudocódigo", porque es el corazón de la app, y "Decisiones técnicas", porque te lo pueden preguntar en una entrevista.
 
 ## Las tareas
-Son 11.
+Son 13. Las dos nuevas son T7.0 y T7.1.
 
 **Primero, la base**
 - **T0.0:** el proyecto vacío, que arranca y se conecta a la base. Todavía no hace nada visible.
 - **T6.0:** ajustar el aviso que ya existe a las reglas nuevas. Es corta y va después de T0.0, antes de T1.3 y T2.0. Tiene el número 6 porque se agregó después.
+- **T7.0:** los tres errores base y el manejador que los convierte en 400, 404 y 409. Va antes de T1.0, que ya usa uno.
+- **T7.1:** `CardReviewed` con un solo control de rango, para que se lea fácil que el 0 vale solo antes de responder. Además, rechaza el nivel 0 después de responder, porque toda tarjeta respondida queda por lo menos en vista 1. Lo demás no cambia.
 
 **Después, el servidor**
 - **T1.0:** las reglas: niveles, esperas, facilidad, fallos y atraso. Se ve en los tests.
@@ -69,7 +76,7 @@ Son 11.
 - **T4.0:** escribir las 250 tarjetas, con frases propias.
 - **T5.0:** conectar todo y probarlo. Recién acá estudiás de verdad.
 
-**A la vez:** cuando termine T0.0, se puede avanzar en paralelo con el servidor, el historial, las pantallas y el contenido.
+**A la vez:** cuando apruebes T0.0, pueden ir en paralelo T6.0, las pantallas y el contenido. Cuando apruebes T6.0, se suman los errores comunes y el historial. El servidor (T1.0 a T1.3) espera a que apruebes los errores comunes. T5.0 va al final.
 
 **La más difícil:** T1.0, por la cantidad de casos. T0.0 es la más larga: junta mucha configuración y es difícil que entre en 30 minutos.
 

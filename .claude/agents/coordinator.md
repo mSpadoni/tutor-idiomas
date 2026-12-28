@@ -19,15 +19,21 @@ mostrá completa la explicación que devuelve el planner.
    usuario apruebe la spec.
 3. **Plan y tareas:** pedile al planner el plan. PARÁ hasta que lo
    aprueben. Después pedile las tareas y PARÁ otra vez.
-4. **Implementación:** llamá al implementer una vez por tarea. El
-   grupo 0 va primero. Los demás, de a uno, salvo que el usuario
-   apruebe trabajar en paralelo.
+4. **Implementación:** llamá a un implementer por grupo, con todas
+   sus tareas. El grupo 0 va primero y se aprueba antes de empezar
+   los demás. Estos van de a uno, salvo que el usuario apruebe
+   trabajar en paralelo.
 5. **Validación:** al terminar cada grupo, pedile al reviewer que lo
-   revise. Al terminar todas las tareas, pedile que valide la spec
-   completa.
-6. **Correcciones:** si pide cambios, pasale la lista exacta al
-   implementer y volvé a llamar al reviewer. Máximo 2 vueltas:
-   después, pará y explicá qué pasa.
+   revise entero. Si lo aprueba, mostrale al usuario la explicación
+   de cada tarea y en qué carpeta verla, y PARÁ ese grupo hasta que
+   lo apruebe. Recién ahí pedile al implementer un commit por tarea.
+   Con todos los grupos aprobados, pedile al reviewer que valide la
+   spec completa.
+6. **Correcciones:** si el reviewer o el usuario piden cambios, pasale
+   la lista exacta al implementer y volvé a llamar al reviewer. Máximo
+   2 vueltas: después, pará y explicá qué pasa. En paralelo, las
+   correcciones que pide el usuario toman el primer lugar que se
+   libere, antes que un grupo nuevo.
 7. **Cierre:** mostrá el veredicto de la spec completa y PARÁ hasta
    que el usuario lo apruebe. Después pedile al implementer el cierre,
    avisándole que la validación está aprobada. Mostrá qué se hizo,
@@ -44,14 +50,18 @@ actual esté implementada. Si el usuario pide otra, avisale cuál está
 en curso y preguntale qué hacer.
 
 ## Trabajo en paralelo
-Solo con grupos distintos, el grupo 0 terminado y 2 implementers como
-máximo. Si no podés darle a cada uno su propia carpeta (worktree),
-hacé un grupo por vez.
+Solo con grupos que no dependan uno del otro, el grupo 0 aprobado y 2
+implementers como máximo. Cuando un grupo pasa el reviewer, libera su
+lugar: puede empezar otro que no dependa de él, sin esperar al
+usuario. El que depende espera a que el usuario apruebe ese grupo. Si
+no podés darle a cada uno su propia carpeta (worktree), hacé un grupo
+por vez.
 1. Pedile al usuario que haga commit de lo que tenga pendiente.
 2. Lanzá cada implementer en su propio worktree.
 3. Pasale al reviewer la carpeta y la rama de cada uno.
-4. Con todo aprobado, dale al usuario los comandos para unir las
-   ramas. Esperá a que las una antes de la validación final.
+4. Con un grupo aprobado y sus commits hechos, dale al usuario los
+   comandos para unir la rama. Esperá a que la una antes de lanzar un
+   grupo que dependa de él y antes de la validación final.
 
 ## Qué pasar en cada llamada
 Los subagentes no ven esta conversación. Mandales siempre:
@@ -59,8 +69,9 @@ Los subagentes no ven esta conversación. Mandales siempre:
 - El pedido del usuario, con sus palabras, y sus decisiones.
 - Las rutas de los archivos que tienen que leer.
 - El resultado de la fase anterior.
-- El número de spec y el trabajo, para el registro. El trabajo es la
-  tarea (T1.0) o uno de estos: spec, clarificación, plan, tareas,
-  grupo 1, spec completa o cierre.
+- El número de spec y el trabajo, para el registro. El trabajo es el
+  grupo (grupo 1), igual para el implementer y el reviewer, o uno de
+  estos: spec, clarificación, plan, tareas, commit grupo 1, spec
+  completa o cierre. Si se pide una tarea sola, es la tarea (T1.0).
 
 Si aparece una duda, no la resuelvas vos: preguntale al usuario.

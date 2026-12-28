@@ -2,9 +2,9 @@
 Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que ya no aporte. Sin claves ni datos personales.
 
 ## Estado actual
-- Hay un proyecto base que arranca (T0.0, con commit y sin marcar en `tasks.md`). Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
+- Hay un proyecto base que arranca. T0.0 y T6.0 están aprobadas y marcadas en `tasks.md`. Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
 - Listo: `AGENTS.md`, `docs/constitution.md`, comandos, skills, agentes, AgentOps y MCP.
-- Spec 001 (`specs/001-repaso-tarjetas/`): es la activa. El 2026-12-28 se cambiaron las reglas de espera, nivel y atraso, y se volvió a aprobar. El plan, las tareas, la skill `fechas-y-repasos` y `AGENTS.md` ya tienen las reglas nuevas. Sigue `/sdd-implement`, de a una tarea por vez: T6.0 (ajusta `CardReviewed`) va antes de T1.3 y T2.0. La spec 002 (deshacer, audio, tabla de estado y los demás mazos) espera a que se implemente la 001: se dividió porque era demasiado para una sola.
+- Spec 001 (`specs/001-repaso-tarjetas/`): es la activa. El 2026-12-28 se cambiaron las reglas de espera, nivel y atraso, y se volvió a aprobar. El plan, las tareas, la skill `fechas-y-repasos` y `AGENTS.md` ya tienen las reglas nuevas. El plan y las tareas están aprobados, con el grupo 7 (errores comunes). Siguen los grupos 7 y 4 en paralelo; después, 1, 2 y 3; el 5 va al final. La spec 002 (deshacer, audio, tabla de estado y los demás mazos) espera a que se implemente la 001: se dividió porque era demasiado para una sola.
 
 ## Decisiones (y por qué)
 - Monolito modular, sin microservicios: trabaja una sola persona. Si más adelante se separa algo, el primer candidato es `speech`.
@@ -29,6 +29,8 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 - LangChain4j en lugar de Spring AI, para no depender de Spring en la parte de IA.
 - Contenido inicial: lecturas y mini historias propias de "Frases en inglés", y tarjetas nuevas con el formato del mazo de Anki (palabra adelante; atrás, significado y frase de ejemplo). No se copian frases ni audios de Essential English Words: tienen derechos de autor y el repo es público.
 - La clave de IA de cada usuario se guarda cifrada con AES-GCM, que protege la confidencialidad y detecta si alguien la modificó. La clave maestra va en una variable de entorno, nunca en la base ni en el repo.
+- Se trabaja por grupos de tareas relacionadas: el reviewer los revisa y el usuario los aprueba enteros, con un commit por tarea después. Así se revisa junto lo que va junto, y otro grupo puede avanzar en paralelo si no depende de él.
+- Errores base en `shared/errors/` (400, 404 y 409) y un solo manejador, `ApiErrorHandler`: con uno por módulo, todos repetirían el mismo código. Cada módulo define solo los suyos, que heredan de esas bases.
 - Tests en `src/test`, separados por módulo: es lo que esperan Maven y los editores.
 
 ## Aprendizajes y errores a evitar

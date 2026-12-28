@@ -36,8 +36,13 @@ backend/
     └── java/com/mateo/tutor/shared/
         ├── StudyDay          dice qué día es, contando desde las 6:00
         ├── ClockConfig       el reloj, que en los tests se puede fijar
-        └── ApiErrorHandler   formato común de los errores
+        ├── ApiErrorHandler   único manejador: convierte cada error en su respuesta
+        └── errors/           BASES COMUNES: Java puro, sin Spring ni códigos HTTP
+            ├── InvalidDataException   un dato no se acepta    -> 400
+            ├── NotFoundException      algo no existe          -> 404
+            └── ConflictException      ahora no se puede hacer -> 409
 ```
+- Las tres bases son abstractas y heredan de `RuntimeException`. Reciben un solo dato: el mensaje para el usuario. El código HTTP lo pone `ApiErrorHandler`, que atiende a cada base y, con ella, a todos sus herederos.
 - La base tiene dos usuarios: uno crea las tablas y el otro, el de la app, solo lee y escribe datos.
 - La app se abre solo desde esta PC (`127.0.0.1`), porque todavía no hay login.
 
@@ -63,8 +68,13 @@ cards/
 │   ├── in/web/           recibe los pedidos de React; documentado en Swagger
 │   ├── in/file/          lee el archivo de tarjetas al iniciar
 │   └── out/persistence/  lee y escribe en la base
-└── errors/               400, 404 y 409 con su mensaje. RF-34
+└── errors/               LOS ERRORES de cards, con su mensaje. Java puro
+    ├── InvalidNewLimitException    hereda de InvalidDataException. RF-34
+    ├── SessionNotFoundException    hereda de NotFoundException
+    ├── OutdatedSessionException    hereda de ConflictException
+    └── KnownNotAllowedException    hereda de ConflictException. RF-35
 ```
+- `cards` no tiene manejador propio: lo atiende el de `shared`. `domain/` y `application/` pueden lanzar estos errores, porque no dependen de Spring.
 
 ### `progress`: el historial (MVC + CQRS)
 ```
@@ -178,11 +188,15 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - **Zona horaria en la configuración**, en lugar de crear ya el módulo `users`.
 - **El nivel viaja como número en el aviso** (0 nueva, 1 a 5 vista, 6 aprendida), en lugar de usar `Level`, porque `domain/` es interno de `cards`.
 - **El aviso lleva también la espera y la facilidad, antes y después**, en lugar de solo el nivel, porque ese historial no se puede reconstruir. Antes de la primera respuesta, las dos van en 0.
+- **Bases de errores en `shared` y un solo manejador**, en lugar de un manejador por módulo, porque todos harían lo mismo: elegir el código y copiar el mensaje. Cada módulo solo escribe sus errores. Tampoco se ponen todos los errores en `shared`: "sesión vieja" es de `cards`, y `shared` no conoce a los módulos.
+- **Los errores de programación no usan esas bases.** Un `CardReviewed` con datos imposibles lanza `IllegalArgumentException` y termina en un 500 con mensaje general: no lo causó el usuario, y el detalle queda solo en el registro del servidor.
+- **Un solo control de rango en `CardReviewed`**, en lugar de uno por dato. Es un método privado que recibe el campo, el valor, el mínimo y el máximo. No va en `shared`, porque por ahora lo usa una sola clase. El nivel, la espera y la facilidad aceptan el 0 solo antes de responder: toda tarjeta respondida queda por lo menos en vista 1.
 
 ## Estrategia de tests
 - **Reglas, sin Spring ni base:** los casos límite de la spec, con la fecha fija. RF-5, 6, 9, 16, 17, 19, 20, 22, 23, 26, 35, 37, 39, 40
 - **Pasos, con repositorios en memoria:** retomar, cruzar las 6:00, cambiar el límite y respuesta repetida. RF-4, 7, 8, 13 a 15, 27, 30, 36
 - **API y base, con una PostgreSQL real:** cada endpoint con su caso correcto y sus errores, el aviso que llega a `progress` y el historial que no se puede modificar. RF-12, 29, 34
+- **Manejador de errores, con un controller de prueba:** cada base da su código y su mensaje, y un error de programación da 500 sin detalles.
 - **Límites entre módulos:** el test de Spring Modulith.
 - **Pantallas:** botones, contador, errores y reintento. RF-9 a 12, 15, 28, 31 a 33, 35
 - **Contenido, solo en esta PC:** 250 palabras, campos completos y ninguna frase igual a las del Anki. RF-1 a 3
@@ -195,4 +209,4 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - RF-10 a 12, 28, 31 a 33: pantallas y componentes.
 - RF-16, 17, 19, 20, 22, 23, 26, 27, 35, 37, 39, 40: `ReviewSchedule`, `SessionQueue` y responder.
 - RF-29, 30: aviso, `progress` y `answerId`.
-- RF-34: validación en la pantalla, la API y la base.
+- RF-34: validación en la pantalla, el servidor (`InvalidNewLimitException`) y la base.

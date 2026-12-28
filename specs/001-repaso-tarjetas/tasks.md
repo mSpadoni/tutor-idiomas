@@ -1,28 +1,30 @@
 # Tareas 001 — Repaso de tarjetas
 
 Estado: aprobadas
-Mismo grupo: en orden. Grupos distintos: en paralelo, cuando el grupo 0 esté terminado.
+Cada grupo se hace en orden y se aprueba entero. Dos grupos van en paralelo si ninguno depende del otro y el grupo 0 está aprobado.
+Orden: 0 → 6 → 7 → 1. El 2 espera al 6. El 3 y el 4 esperan solo al 0. El 5 va al final.
 Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `backend/src/test/java/com/mateo/tutor/`, con la carpeta de su módulo.
 
 ## Grupo 0: base común
-- [ ] **T0.0. Proyecto que arranca.** Crea el servidor vacío, la base en Docker, el reloj, el día desde las 6:00, el formato de errores y el aviso `CardReviewed`. Es la base de todos los RF; empieza RF-29.
+- [x] **T0.0. Proyecto que arranca.** Crea el servidor vacío, la base en Docker, el reloj, el día desde las 6:00, el formato de errores y el aviso `CardReviewed`. Es la base de todos los RF; empieza RF-29.
   - Archivos: `infra/`, `backend/pom.xml`, `application.yml`, `V1__event_publication.sql`, clase principal, `shared/`, `cards/CardReviewed`, `cards/ReviewType`, configuración de Checkstyle y de Testcontainers, test de límites y `.gitignore` (agrega `content/`).
   - Hecho cuando: `mvn -f backend verify` pasa, la app arranca contra la base de Docker y un test muestra que las 5:59 y las 6:01 son días distintos.
 
 ## Grupo 1: `cards`, el servidor
 - [ ] **T1.0. Las reglas.** Niveles, esperas, facilidad, atraso, orden de la cola, "5 tarjetas después" y contador, sin base ni Spring. RF-5, 6, 9, 16, 17, 19, 20, 22, 23, 26, 35, 37, 39, 40
-  - Archivos: `cards/domain/` y sus tests.
-  - Hecho cuando: hay un test en verde por cada caso límite de la spec que habla de niveles, esperas, facilidad, atraso o cola, y `domain/` no importa nada de Spring.
+  - Depende de: T7.0.
+  - Archivos: `cards/domain/`, `cards/errors/KnownNotAllowedException` y sus tests.
+  - Hecho cuando: hay un test en verde por cada caso límite de la spec que habla de niveles, esperas, facilidad, atraso o cola; "Ya la sé" con un fallo sin recuperar lanza `KnownNotAllowedException`; y ni `domain/` ni `cards/errors/` importan nada de Spring.
 - [ ] **T1.1. Las tablas y la carga de tarjetas.** RF-1, 2
   - Archivos: `V2__cards.sql`, `cards/application/port/`, `ImportCardsUseCase`, `cards/adapter/in/file/`, `cards/adapter/out/persistence/`, `cards-sample.json` y sus tests.
   - Hecho cuando: al iniciar se cargan las 10 de muestra; cargar dos veces no duplica; corregir una frase no cambia el progreso; un archivo incompleto se rechaza e indica qué tarjeta está mal.
 - [ ] **T1.2. Ver el mazo, entrar al repaso y cambiar las nuevas por día.** RF-4, 7, 8, 12 a 14, 34, 36
-  - Archivos: `GetDeckUseCase`, `OpenSessionUseCase`, `ChangeNewLimitUseCase`, sus controllers y DTO en `cards/adapter/in/web/`, `cards/errors/` y sus tests.
+  - Archivos: `GetDeckUseCase`, `OpenSessionUseCase`, `ChangeNewLimitUseCase`, sus controllers y DTO en `cards/adapter/in/web/`, `cards/errors/InvalidNewLimitException` y sus tests. Sin manejador propio.
   - Hecho cuando: los tests muestran que se retoma en la misma tarjeta, que al volver después de las 6:00 empieza el día nuevo, que subir el límite agrega nuevas aunque la sesión haya terminado y que 0, 1000 o un texto devuelven 400. Los endpoints se ven en Swagger.
 - [ ] **T1.3. Responder una tarjeta.** RF-9, 15, 19, 22, 23, 26, 27, 30, 35, 36
   - Depende de: T6.0.
-  - Archivos: `AnswerCardUseCase`, su controller y DTO, `cards/errors/` y sus tests.
-  - Hecho cuando: los tests muestran que la misma respuesta enviada dos veces se registra una vez, que una versión vieja recibe 409, que "Ya la sé" se rechaza con un fallo sin recuperar, que después de las 6:00 cuenta para el día en que empezó y que cada respuesta publica su aviso.
+  - Archivos: `AnswerCardUseCase`, su controller y DTO, `cards/errors/SessionNotFoundException`, `cards/errors/OutdatedSessionException` y sus tests. Sin manejador propio.
+  - Hecho cuando: los tests muestran que la misma respuesta enviada dos veces se registra una vez, que una sesión que no existe recibe 404, que una versión vieja recibe 409, que "Ya la sé" con un fallo sin recuperar recibe 409, que después de las 6:00 cuenta para el día en que empezó y que cada respuesta publica su aviso.
 
 ## Grupo 2: `progress`, el historial
 - [ ] **T2.0. Guardar el historial.** Escucha el aviso y agrega una fila, con el nivel, la espera y la facilidad antes y después. RF-29
@@ -50,9 +52,18 @@ Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `bac
   - Hecho cuando: pasan los comandos de verificación de `AGENTS.md` y se probó a mano, en 375 px y escritorio: repasar, fallar dos veces, "Ya la sé", salir y volver, cambiar el límite y terminar la sesión.
 
 ## Grupo 6: cambio de reglas
-- [ ] **T6.0. Actualizar el aviso `CardReviewed`.** Saca el tipo `OVERDUE`, porque el atraso ya no genera registros, y suma la espera y la facilidad antes y después. Corrige lo hecho en T0.0. RF-29
+- [x] **T6.0. Actualizar el aviso `CardReviewed`.** Saca el tipo `OVERDUE`, porque el atraso ya no genera registros, y suma la espera y la facilidad antes y después. Corrige lo hecho en T0.0. RF-29
   - Archivos: `cards/CardReviewed`, `cards/ReviewType`, `CardReviewedTest`, `CardReviewedDeliveryTest` y `docs/explicaciones/`, solo si nombra lo que cambia.
-  - Hecho cuando: los tests muestran que el aviso acepta esperas de 0 a 120 y facilidades de 0 o de 1,30 a 3,00, que rechaza otros valores y que se sigue entregando; `OVERDUE` no aparece en el código y `mvn -f backend verify` pasa.
+  - Hecho cuando: los tests muestran que el aviso acepta, antes de responder, esperas de 0 a 120 y facilidades de 0 o de 1,30 a 3,00 y, después de responder, esperas de 1 a 120 y facilidades de 1,30 a 3,00 (el 0 vale solo antes, porque una tarjeta nueva no tiene esos datos), que rechaza otros valores y que se sigue entregando; `OVERDUE` no aparece en el código y `mvn -f backend verify` pasa.
+
+## Grupo 7: errores comunes
+- [ ] **T7.0. Base común de errores.** Crea las tres bases y hace que `ApiErrorHandler` las convierta en 400, 404 y 409. Le saca `@Order` y el comentario que pedía un manejador por módulo. Base de RF-34 y RF-35.
+  - Archivos: `shared/errors/InvalidDataException`, `shared/errors/NotFoundException`, `shared/errors/ConflictException`, `shared/ApiErrorHandler`, `ApiErrorHandlerTest` y `docs/explicaciones/spring-boot.md` (lo que dice de `@Order(0)`).
+  - Hecho cuando: con errores de prueba que heredan de cada base, los tests muestran su código y su mensaje en `detail`; un `IllegalArgumentException` da 500 sin su texto interno; `shared/errors/` no importa nada de Spring y `mvn -f backend verify` pasa.
+- [ ] **T7.1. `CardReviewed` más fácil de leer.** Reemplaza los tres controles de rango por uno, que nombra el campo, el valor y el rango, y separa a la vista los datos en los que el 0 vale. Además, el nivel de después va de 1 a 6: el 0 (nueva) vale solo antes, porque toda tarjeta respondida queda por lo menos en vista 1 (RF-16, 26, 37). Lo demás se acepta y se rechaza igual que ahora. RF-29
+  - Depende de: T6.0.
+  - Archivos: `cards/CardReviewed` y `CardReviewedTest`.
+  - Hecho cuando: los tests que ya existen pasan sin cambiarlos, uno nuevo muestra que un nivel 0 después de responder se rechaza, otro muestra que el mensaje nombra el campo, el valor y el rango, y `mvn -f backend verify` pasa.
 
 ## Cobertura
 - RF-1, 2: T1.1, T4.0
@@ -60,7 +71,7 @@ Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `bac
 - RF-4, 13, 14, 36: T1.2 (RF-36 también T1.3)
 - RF-5, 6, 16, 17, 20, 37, 39, 40: T1.0
 - RF-23: T1.0, T1.3
-- RF-7, 34: T1.2, T3.0
+- RF-7, 34: T1.2, T3.0 (RF-34 también T7.0)
 - RF-8: T1.2
 - RF-9: T1.0, T1.3, T3.0, T3.1
 - RF-10, 11, 28, 31, 32: T3.1
@@ -68,6 +79,6 @@ Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `bac
 - RF-15: T1.3, T3.1
 - RF-19, 22, 26: T1.0, T1.3
 - RF-27, 30: T1.3
-- RF-29: T0.0, T2.0, T6.0
+- RF-29: T0.0, T2.0, T6.0, T7.1
 - RF-33: T3.0, T3.1
-- RF-35: T1.0, T1.3, T3.1
+- RF-35: T1.0, T1.3, T3.1, T7.0

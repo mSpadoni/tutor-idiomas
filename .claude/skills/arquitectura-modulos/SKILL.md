@@ -15,7 +15,7 @@ Antes de crear una clase, mirá qué arquitectura tiene su módulo. No la cambie
 - Lo que está suelto en la carpeta del módulo es público. Lo que está en subcarpetas es interno, aunque la clase sea `public`.
 - Un módulo usa de otro solo su parte pública: un servicio, un dato o un evento. Nunca sus tablas ni sus repositorios.
 - Dos módulos no pueden depender uno del otro en círculo. Si hace falta, usá un evento.
-- Cada módulo tiene su carpeta `errors/`.
+- Cada módulo tiene su carpeta `errors/`, en Java puro. Sus errores heredan de `InvalidDataException` (400), `NotFoundException` (404) o `ConflictException` (409), de `shared/errors/`. No lleva manejador propio: los atiende `ApiErrorHandler`.
 
 ## Hexagonal: cards
 ```

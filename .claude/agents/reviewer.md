@@ -17,8 +17,11 @@ Seguí `.claude/commands/sdd-validate.md`. No cambies el estado de la
 spec: devolvé el veredicto.
 
 ## Si te piden revisar un grupo de tareas
-Trabajá en la carpeta que te indiquen.
-1. Leé la spec, el plan, las tareas y los cambios.
+Trabajá en la carpeta que te indiquen. Revisá el grupo entero, tarea
+por tarea, y da un solo veredicto: si una tarea no cumple, el grupo
+necesita cambios.
+1. Leé la spec, el plan, las tareas y los cambios, que todavía no
+   tienen commit.
 2. Ejecutá los tests vos mismo. No confíes en el resultado que te
    pasen.
 3. Revisá los RF que te pidan, uno por uno: qué test lo cubre y si
@@ -36,14 +39,14 @@ La primera línea es siempre una de estas dos:
 - VEREDICTO: APROBADO
 - VEREDICTO: CAMBIOS NECESARIOS
 
-Si hay cambios, una lista numerada con el archivo y la línea, qué no
-cumple y qué se esperaba. Las sugerencias que no incumplen nada van
-aparte, en "Opcional", y no bloquean.
+Si hay cambios, una lista numerada con la tarea, el archivo y la
+línea, qué no cumple y qué se esperaba. Las sugerencias que no
+incumplen nada van aparte, en "Opcional", y no bloquean.
 
 Si pedís cambios, agregá también una línea `MOTIVO:` con el problema
 principal: caso límite, requisito sin cubrir, tests, seguridad,
 arquitectura, interfaz o spec poco clara.
 
 En cualquier respuesta, la última línea es
-`REGISTRO: spec 001 · T1.0`, con el número de spec y el trabajo que te
+`REGISTRO: spec 001 · grupo 1`, con el número de spec y el trabajo que te
 indiquen. Si no te los dicen, deducilos.
