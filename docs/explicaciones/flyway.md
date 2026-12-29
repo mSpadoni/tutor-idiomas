@@ -15,6 +15,7 @@ Hace que cualquier copia de la base tenga las mismas tablas, creadas en el mismo
 ## Conceptos
 - **`V1__event_publication.sql`:** `V`, el número, dos guiones bajos y el nombre.
 - **Checksum:** número calculado con el contenido del archivo. Si una migración aplicada cambia, no coincide y Flyway se detiene.
+- **`ALTER TABLE ... ADD COLUMN`:** agrega una columna a una tabla que ya existe, sin tocar las demás ni el `GRANT` de la tabla.
 - **`ddl-auto: validate`:** Hibernate solo comprueba que las tablas coincidan con las clases.
 
 ## Ejemplo de nuestro código
@@ -25,11 +26,21 @@ flyway:
   password: ${DB_OWNER_PASSWORD}
 ```
 
+`backend/src/main/resources/db/migration/V4__hidden_cards.sql`, un cambio sobre una tabla que ya tenía datos:
+```sql
+ALTER TABLE word_card ADD COLUMN hidden BOOLEAN NOT NULL DEFAULT FALSE;
+```
+Las tarjetas que ya estaban quedan con `false`, o sea, visibles. Se escribió una V4 en lugar de cambiar la V2 porque la V2 ya podía estar aplicada en alguna base.
+
 ## Errores comunes
 - **Editar una migración aplicada:** la app deja de arrancar. Se crea otra con el número siguiente.
 - **Un solo guion bajo en el nombre:** Flyway no la reconoce como migración.
+- **Agregar una columna `NOT NULL` sin `DEFAULT`:** si la tabla ya tiene filas, PostgreSQL la rechaza, porque no sabe qué valor ponerles.
 - **Olvidar el `GRANT` a `tutor_app`:** la tabla existe, pero la app no puede usarla.
 
 ## Preguntas de entrevista
 **¿Qué pasa si modificás una migración que ya se aplicó?**
 El checksum deja de coincidir y Flyway frena el arranque. Es a propósito: obliga a escribir una migración nueva, así todas las bases pasan por los mismos pasos.
+
+**¿Cómo agregás una columna obligatoria a una tabla con datos?**
+Con una migración nueva que la crea `NOT NULL` y con un `DEFAULT`. Las filas que ya estaban toman ese valor y no se pierde nada.
