@@ -36,5 +36,5 @@ server:
 tutor:
   time-zone: America/Argentina/Buenos_Aires
   cards:
-    # No se sube a Git. Si no está, se usan las tarjetas de muestra.
+    # No se sube a Git. Si falta, el mazo queda como estaba y, si está vacío, se cargan las de muestra.
     file: file:../content/cards.json

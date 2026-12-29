@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** Revisa la lista de tarjetas del archivo: que no falte ningún dato y que no haya repetidas (RF-1 y RF-2). */
+/** Revisa la lista de tarjetas: que no esté vacía, que no falte ningún dato y que no haya repetidas (RF-49). */
 // Sin "public": solo la usan las clases de este paquete.
 final class CardListValidator {
 
@@ -16,6 +16,9 @@ final class CardListValidator {
 
     /** Devuelve un renglón por cada problema. Los junta todos para poder corregirlos de una vez. */
     static List<String> findProblems(List<CardContent> contents) {
+        if (contents.isEmpty()) {
+            return List.of("La lista está vacía: tiene que tener al menos una tarjeta.");
+        }
         // var: Java deduce el tipo por el valor, y ese tipo ya no cambia.
         var problems = new ArrayList<String>();
         // HashSet: conjunto sin repetidos, como Set en JavaScript. add devuelve false si el valor ya estaba.

@@ -31,6 +31,13 @@ class CardListValidatorTest {
                 "La tarjeta 1 (sin palabra): falta rank, word, ipa, meaning, exampleEn, exampleEs, source.");
     }
 
+    /** Una lista sin tarjetas es un error: si se aceptara, escondería el mazo entero (RF-49). */
+    @Test
+    void emptyListIsAProblem() {
+        assertThat(CardListValidator.findProblems(List.of()))
+                .containsExactly("La lista está vacía: tiene que tener al menos una tarjeta.");
+    }
+
     /** Dos tarjetas sin palabra ni puesto: tiene que decir que faltan, no que están repetidos. */
     @Test
     void missingValuesAreNotRepeated() {

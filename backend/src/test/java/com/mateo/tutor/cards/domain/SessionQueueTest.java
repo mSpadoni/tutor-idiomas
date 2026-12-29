@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
@@ -150,10 +151,49 @@ class SessionQueueTest {
         assertThat(reopened.reviewedCount()).isEqualTo(1);
     }
 
+    /** Se oculta la que está a la vista, sin responder: sigue la próxima y no cuenta como repasada (RF-42). */
+    @Test
+    void hidingTheCurrentCardShowsTheNextOne() {
+        // Set: conjunto sin repetidos, como Set en JavaScript.
+        var queue = queueOf(3, 0).withoutCards(Set.of(1L));
+
+        assertThat(pendingIds(queue)).containsExactly(2L, 3L);
+        assertThat(queue.reviewedCount()).isZero();
+    }
+
+    /** Se oculta una fallada que esperaba volver: ya no vuelve, pero sigue contando como repasada (RF-42). */
+    @Test
+    void hidingAFailedCardCompletesIt() {
+        var queue = queueOf(3, 0).answerCurrent(AGAIN).withoutCards(Set.of(1L));
+
+        assertThat(pendingIds(queue)).containsExactly(2L, 3L);
+        assertThat(queue.counter()).isEqualTo(new SessionCounter(0, 0, 2));
+        assertThat(queue.reviewedCount()).isEqualTo(1);
+    }
+
+    /** Se oculta una que ya se había terminado: la cola queda igual. */
+    @Test
+    void hidingACompletedCardChangesNothing() {
+        var queue = queueOf(3, 0).answerCurrent(GOOD);
+
+        assertThat(queue.withoutCards(Set.of(1L))).isEqualTo(queue);
+    }
+
+    /** Se oculta la única que faltaba: la sesión termina. */
+    @Test
+    void hidingTheLastCardFinishesTheQueue() {
+        var queue = queueOf(2, 0).answerCurrent(GOOD).withoutCards(Set.of(2L));
+
+        assertThat(queue.isFinished()).isTrue();
+        assertThat(queue.reviewedCount()).isEqualTo(1);
+    }
+
     /** Cuenta cuántas pendientes hay entre cada nueva y la siguiente. */
     private static List<Integer> countReviewsBetweenNewCards(List<QueuedCard> pending) {
         // IntStream.range: recorre los números de 0 al tamaño de la lista. Se queda con las posiciones de las nuevas.
         // "i -> ..." es una función que recibe un dato: en este caso, cada posición.
+        // boxed: convierte cada int en Integer, que es lo que puede guardar una lista. mapToObj: crea un objeto con
+        // cada número.
         var positions = IntStream.range(0, pending.size()).filter(i -> pending.get(i).isNew()).boxed().toList();
         return IntStream.range(1, positions.size())
                 .mapToObj(i -> positions.get(i) - positions.get(i - 1) - 1)
@@ -163,7 +203,6 @@ class SessionQueueTest {
     /** Crea una cola con esa cantidad de pendientes (ids desde 1) y de nuevas (ids después de las pendientes). */
     private static SessionQueue queueOf(int dueCount, int newCount) {
         // LongStream.rangeClosed: recorre los números, incluidos los dos extremos.
-        // mapToObj: crea un objeto con cada uno.
         var due = LongStream.rangeClosed(1, dueCount).mapToObj(id -> dueCard(id, TODAY)).toList();
         // Con más de 100 pendientes, las nuevas arrancan más arriba para no repetir ids.
         long firstNewId = Math.max(100, dueCount) + 1;
@@ -184,6 +223,7 @@ class SessionQueueTest {
 
     /** Devuelve los ids de las tarjetas que faltan, en orden. */
     private static List<Long> pendingIds(SessionQueue queue) {
+        // stream: recorre la lista. map crea otra con el resultado de la función, como map en JavaScript.
         return queue.pending().stream().map(QueuedCard::cardId).toList();
     }
 }

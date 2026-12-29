@@ -33,6 +33,7 @@ class StudyScenario {
     final OpenSessionUseCase openSession =
             new OpenSessionUseCase(sessions, settings, dailyCards, viewBuilder, studyDay);
     final ChangeNewLimitUseCase changeNewLimit = new ChangeNewLimitUseCase(sessions, settings, dailyCards, studyDay);
+    final ImportCardsUseCase importCards = new ImportCardsUseCase(cards, sessions, settings);
     final GetDeckUseCase getDeck = new GetDeckUseCase(cards, sessions, settings, dailyCards, studyDay);
 
     /** Empieza el 10 de marzo a las 12:00 del usuario, sin tarjetas. */
@@ -45,10 +46,15 @@ class StudyScenario {
         // IntStream.rangeClosed: recorre los números, incluidos los dos extremos.
         // mapToObj: crea un objeto con cada uno.
         // "rank -> ..." es una función que recibe un dato: en este caso, cada puesto.
-        cards.saveContents(IntStream.rangeClosed(firstRank, lastRank)
-                .mapToObj(rank -> new CardContent(rank, "word" + rank, "/ipa/", "significado", "Example.",
-                        "Ejemplo.", "Prueba"))
-                .toList());
+        // "Clase::método" y "objeto::método" son funciones cortas: en este caso, agrega cada contenido al repositorio.
+        IntStream.rangeClosed(firstRank, lastRank)
+                .mapToObj(rank -> content(rank, "word" + rank))
+                .forEach(cards::addOrCorrect);
+    }
+
+    /** Crea el contenido completo de una tarjeta inventada. */
+    static CardContent content(int rank, String word) {
+        return new CardContent(rank, word, "/ipa/", "significado", "Example.", "Ejemplo.", "Prueba");
     }
 
     /** Agrega una tarjeta en vista 4, con 20 días de espera y facilidad 2,50, que toca en esa fecha. */

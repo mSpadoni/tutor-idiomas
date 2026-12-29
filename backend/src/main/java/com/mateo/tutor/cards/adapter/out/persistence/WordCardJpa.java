@@ -23,17 +23,18 @@ interface WordCardJpa extends JpaRepository<WordCardEntity, Long> {
             """)
     Optional<CardRow> findRow(long id);
 
-    /** Trae las que tocaban ese día o antes. */
+    /** Trae las que tocaban ese día o antes, sin las ocultas. */
     @Query("""
             SELECT w, p FROM WordCardEntity w JOIN CardProgressEntity p ON p.cardId = w.id
-            WHERE p.nextReviewOn <= :today
+            WHERE p.nextReviewOn <= :today AND w.hidden = false
             """)
     List<CardRow> findDue(LocalDate today);
 
-    /** Trae las que no tienen progreso, de la más frecuente a la menos. Limit: la cantidad máxima de filas. */
+    /** Trae las que no tienen progreso, sin las ocultas, de la más frecuente a la menos. */
+    // Limit: la cantidad máxima de filas.
     @Query("""
             SELECT w, p FROM WordCardEntity w LEFT JOIN CardProgressEntity p ON p.cardId = w.id
-            WHERE p.cardId IS NULL
+            WHERE p.cardId IS NULL AND w.hidden = false
             ORDER BY w.rank, w.id
             """)
     List<CardRow> findNew(Limit max);

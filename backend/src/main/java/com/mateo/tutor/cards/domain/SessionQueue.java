@@ -4,13 +4,14 @@ import com.mateo.tutor.cards.ReviewType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Las tarjetas de una sesión: cuáles faltan y cuáles ya se terminaron. El orden inicial lo decide {@link CardMixer}.
  * No cambia: cada acción devuelve una cola nueva.
  *
  * @param pending   las que faltan. La primera es la que se está mostrando
- * @param completed las que ya se acertaron
+ * @param completed las que ya se acertaron, y las falladas que se ocultaron antes de volver
  */
 // record: clase para llevar datos que no cambian.
 public record SessionQueue(List<QueuedCard> pending, List<QueuedCard> completed) {
@@ -78,6 +79,24 @@ public record SessionQueue(List<QueuedCard> pending, List<QueuedCard> completed)
         var reordered = new ArrayList<>(mixReviewsWith(newCards));
         putFailedCardsBack(reordered);
         return new SessionQueue(reordered, completed);
+    }
+
+    /**
+     * Saca de las que faltan las tarjetas que se ocultaron (RF-42). Una fallada pasa a terminada, porque ya se
+     * respondió y sigue contando como repasada. Las terminadas no cambian.
+     */
+    // Set: conjunto sin repetidos, como Set en JavaScript.
+    public SessionQueue withoutCards(Set<Long> hiddenIds) {
+        var remaining = new ArrayList<QueuedCard>();
+        var done = new ArrayList<>(completed);
+        for (var card : pending) {
+            if (!hiddenIds.contains(card.cardId())) {
+                remaining.add(card);
+            } else if (card.failed()) {
+                done.add(card);
+            }
+        }
+        return new SessionQueue(remaining, done);
     }
 
     /** Descarta las que faltan. Las terminadas se conservan. */
