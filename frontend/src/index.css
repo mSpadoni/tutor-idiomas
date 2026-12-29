@@ -1,0 +1,235 @@
+/* Estilos comunes. Los colores y medidas se definen una sola vez, acá.
+   Los únicos colores vivos son los del contador. El inglés va con serifa y el
+   español sin serifa, para distinguirlos de un vistazo. */
+:root {
+  --desk: #e4eaf0;
+  --paper: #ffffff;
+  --ink: #17263c;
+  --ink-soft: #4a5a70;
+  --line: #76859a;
+  --new: #1d4ed8;
+  --failed: #b42318;
+  --review: #17693a;
+  --focus: #1d4ed8;
+
+  --font-spanish: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-english: Georgia, 'Noto Serif', serif;
+
+  color: var(--ink);
+  background: var(--desk);
+  font-family: var(--font-spanish);
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[lang='en'] {
+  font-family: var(--font-english);
+}
+
+/* Botones y links que se ven como botón */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.button-primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Contador */
+.session-counter {
+  display: flex;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.counter-group {
+  display: flex;
+  /* El número se ve arriba, pero se lee primero el nombre: "Nuevas 12". */
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0.25rem 0;
+  border-bottom: 3px solid transparent;
+  text-align: center;
+}
+
+.counter-number {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.counter-label {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.counter-group-new {
+  color: var(--new);
+}
+
+.counter-group-failed {
+  color: var(--failed);
+}
+
+.counter-group-review {
+  color: var(--review);
+}
+
+/* La marca del grupo actual es una línea, para no depender del color. */
+.counter-group[aria-current] {
+  border-bottom-color: currentcolor;
+}
+
+/* Avisos */
+.error-notice {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-left: 4px solid var(--failed);
+  background: var(--paper);
+}
+
+.error-title {
+  font-weight: 700;
+}
+
+/* Pantalla del mazo */
+.deck-page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.deck-page h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.deck {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.deck-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.deck-header h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Junto al nombre hay poco lugar: "Para repasar" ocupa dos renglones. */
+.deck-header .counter-label {
+  max-width: 3.75rem;
+}
+
+.up-to-date {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.limit-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.limit-form label {
+  font-weight: 600;
+}
+
+.limit-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.limit-row input {
+  width: 6rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+
+/* `aria-invalid` marca el campo cuando el valor no sirve. */
+.limit-row input[aria-invalid='true'] {
+  border: 2px solid var(--failed);
+}
+
+.field-error {
+  color: var(--failed);
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .deck-page {
+    padding-top: 4rem;
+  }
+
+  .deck {
+    padding: 2rem;
+  }
+}
