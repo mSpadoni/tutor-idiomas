@@ -9,7 +9,9 @@ import com.mateo.tutor.cards.domain.CardContent;
 import com.mateo.tutor.cards.domain.Level;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -91,7 +93,7 @@ class JpaCardRepositoryTest {
         var corrected = new CardContent(original.rank(), original.word(), original.ipa(), original.meaning(),
                 "A corrected example.", "Un ejemplo corregido.", original.source());
 
-        cards.saveContents(List.of(corrected));
+        cards.replaceDeck(List.of(corrected));
         writeAndForget();
 
         assertThat(cards.findContent(card.id())).contains(corrected);
@@ -99,11 +101,74 @@ class JpaCardRepositoryTest {
         assertThat(jdbcClient.sql("SELECT count(*) FROM word_card").query(Long.class).single()).isEqualTo(10);
     }
 
+    /** Una oculta no sale en las pendientes ni en la próxima fecha, pero sigue contando como vista hoy (RF-42). */
+    @Test
+    void hiddenSeenCardIsLeftOutButStillCountsForToday() {
+        var seen = progressOf(cards.findNew(1).getFirst(), TODAY, TODAY);
+        cards.save(seen);
+
+        // Set: conjunto sin repetidos, como Set en JavaScript.
+        Set<Long> hidden = cards.replaceDeck(sampleWithout(seen.id()));
+        writeAndForget();
+
+        assertThat(hidden).containsExactly(seen.id());
+        assertThat(cards.findDue(TODAY)).isEmpty();
+        assertThat(cards.findNextReviewDate()).isEmpty();
+        assertThat(cards.countFirstSeenOn(TODAY)).isEqualTo(1);
+    }
+
+    /** Una nueva que se oculta deja de salir entre las nuevas, y la que ocupa su puesto entra como nueva (RF-41). */
+    @Test
+    void newWordTakesThePlaceOfTheHiddenOne() {
+        var old = cards.findNew(1).getFirst();
+        var newList = new ArrayList<>(sampleWithout(old.id()));
+        newList.add(new CardContent(old.rank(), "zzlamp", "/ipa/", "lámpara", "A lamp.", "Una lámpara.", "Prueba"));
+
+        cards.replaceDeck(newList);
+        writeAndForget();
+
+        assertThat(cards.findNew(20)).hasSize(10).doesNotContain(old);
+        assertThat(cards.findNew(1).getFirst().rank()).isEqualTo(old.rank());
+    }
+
+    /** Una oculta que vuelve a la lista tiene el progreso de antes. Solo se avisa que se ocultó la primera vez. */
+    @Test
+    void returningCardKeepsItsProgress() {
+        var seen = progressOf(cards.findNew(1).getFirst(), TODAY, TODAY.minusDays(20));
+        cards.save(seen);
+        var fullList = sampleWithout(-1);
+        var shortList = sampleWithout(seen.id());
+
+        assertThat(cards.replaceDeck(shortList)).containsExactly(seen.id());
+        writeAndForget();
+        assertThat(cards.replaceDeck(shortList)).isEmpty();
+        assertThat(cards.replaceDeck(fullList)).isEmpty();
+        writeAndForget();
+
+        assertThat(cards.findDue(TODAY)).containsExactly(seen);
+    }
+
+    /** Con las 10 de muestra cargadas, el mazo no está vacío. */
+    @Test
+    void deckWithCardsIsNotEmpty() {
+        assertThat(cards.isDeckEmpty()).isFalse();
+    }
+
     /** Un id que no existe devuelve vacío. */
     @Test
     void unknownCardIsEmpty() {
         assertThat(cards.findById(-1)).isEmpty();
         assertThat(cards.findContent(-1)).isEmpty();
+    }
+
+    /** Devuelve el contenido de las tarjetas de muestra, menos el de esa. */
+    private List<CardContent> sampleWithout(long excludedId) {
+        // ":id" se reemplaza por el valor que se pasa en param.
+        // stream: recorre la lista. map crea otra con el resultado de la función, como map en JavaScript.
+        return jdbcClient.sql("SELECT id FROM word_card WHERE id <> :id ORDER BY id").param("id", excludedId)
+                .query(Long.class).list().stream()
+                .map(id -> cards.findContent(id).orElseThrow())
+                .toList();
     }
 
     /** Manda los cambios a la base y vacía la memoria de JPA, para que lo siguiente se lea de verdad de la base. */

@@ -25,6 +25,7 @@ class WordCardEntity {
     private String exampleEn;
     private String exampleEs;
     private String source;
+    private boolean hidden;
 
     /** Constructor vacío: JPA lo necesita para crear el objeto antes de completar sus campos. */
     // protected: lo pueden llamar las clases que heredan de esta (y las de su mismo paquete).
@@ -37,6 +38,7 @@ class WordCardEntity {
     }
 
     /** Reemplaza el contenido. JPA nota los cambios y los guarda al terminar la transacción. */
+    // final: una clase que herede de esta no lo puede cambiar. Hace falta porque lo llama el constructor.
     final void update(CardContent content) {
         rank = content.rank();
         word = content.word();
@@ -45,6 +47,21 @@ class WordCardEntity {
         exampleEn = content.exampleEn();
         exampleEs = content.exampleEs();
         source = content.source();
+    }
+
+    /** La oculta, porque su palabra ya no está en la lista. */
+    void hide() {
+        hidden = true;
+    }
+
+    /** La vuelve a mostrar, porque su palabra está en la lista. */
+    void show() {
+        hidden = false;
+    }
+
+    /** Dice si está oculta. */
+    boolean isHidden() {
+        return hidden;
     }
 
     /** Devuelve el contenido como lo usa la app, sin nada de JPA. */

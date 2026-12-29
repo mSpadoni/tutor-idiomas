@@ -5,8 +5,14 @@ import com.mateo.tutor.cards.domain.CardContent;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-/** Lo que los casos de uso necesitan de donde estén guardadas las tarjetas. No dice cómo se hace. */
+/**
+ * Lo que los casos de uso necesitan de donde estén guardadas las tarjetas. No dice cómo se hace.
+ *
+ * <p>Una tarjeta oculta es la que tiene una palabra que ya no está en la lista del mazo. No sale en las
+ * pendientes, en las nuevas ni en la fecha del próximo repaso (RF-42).
+ */
 // interface: una lista de métodos sin código. La clase que la cumple está en adapter/out/persistence.
 // Así los casos de uso no dependen de la base y en los tests se usa una versión en memoria.
 public interface CardRepository {
@@ -24,7 +30,7 @@ public interface CardRepository {
     /** Trae las nuevas más frecuentes, hasta esa cantidad. */
     List<Card> findNew(int max);
 
-    /** Cuenta las tarjetas que se respondieron por primera vez ese día. */
+    /** Cuenta las tarjetas que se respondieron por primera vez ese día, también las ocultas: ya gastaron el límite. */
     int countFirstSeenOn(LocalDate day);
 
     /** Devuelve la fecha del próximo repaso más cercano, o vacío si no se repasó ninguna. */
@@ -33,6 +39,13 @@ public interface CardRepository {
     /** Guarda el progreso de una tarjeta. */
     void save(Card card);
 
-    /** Agrega las tarjetas que no están y corrige las que ya están, sin tocar su progreso. */
-    void saveContents(List<CardContent> contents);
+    /** Dice si no hay ninguna tarjeta guardada, ni siquiera oculta. */
+    boolean isDeckEmpty();
+
+    /**
+     * Deja el mazo igual que la lista, sin tocar el progreso: agrega las que no están, corrige y vuelve a mostrar
+     * las que ya están, y oculta las que faltan. Devuelve los ids de las que ocultó en esta carga.
+     */
+    // Set: conjunto sin repetidos, como Set en JavaScript.
+    Set<Long> replaceDeck(List<CardContent> contents);
 }

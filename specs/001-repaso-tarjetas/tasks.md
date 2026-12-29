@@ -66,9 +66,9 @@ Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `bac
   - Hecho cuando: los tests que ya existen pasan sin cambiarlos, uno nuevo muestra que un nivel 0 después de responder se rechaza, otro muestra que el mensaje nombra el campo, el valor y el rango, y `mvn -f backend verify` pasa.
 
 ## Grupo 8: cambios en la lista del mazo
-- [ ] **T8.0. Esconder las palabras que ya no están en la lista.** Al arrancar, el mazo queda igual que el archivo: entran las palabras nuevas, se esconden las que faltan sin borrar su progreso, y salen de la sesión abierta. Solo servidor: no cambian la API ni las pantallas. RF-41, 42, 43, 47, 49
+- [x] **T8.0. Esconder las palabras que ya no están en la lista.** Al arrancar, el mazo queda igual que el archivo: entran las palabras nuevas, se esconden las que faltan sin borrar su progreso, y salen de la sesión abierta. Solo servidor: no cambian la API ni las pantallas. RF-41, 42, 43, 47, 49
   - Depende de: T1.3.
-  - Archivos: `V4__hidden_cards.sql`; en `cards/`: `SessionQueue`, `ImportCardsUseCase`, `CardListValidator`, `CardRepository`, `CardFileLoader`, `WordCardEntity`, `WordCardJpa`, `CardProgressJpa` y `JpaCardRepository`; sus tests, con `InMemoryCardRepository` (hoy identifica la tarjeta por el puesto y tiene que hacerlo por la palabra) y `StudyScenario` (hoy agrega tarjetas con `saveContents`, que desaparece); y `docs/explicaciones/`, si aparece un concepto nuevo.
+  - Archivos: `V4__hidden_cards.sql`; en `cards/`: `SessionQueue`, `ImportCardsUseCase`, `CardListValidator`, `CardRepository`, `CardFileLoader`, `CardFileReader` (nueva), `WordCardEntity`, `WordCardJpa`, `CardProgressJpa` y `JpaCardRepository`; sus tests, con `InMemoryCardRepository` (hoy identifica la tarjeta por el puesto y tiene que hacerlo por la palabra) y `StudyScenario` (hoy agrega tarjetas con `saveContents`, que desaparece); y `docs/explicaciones/`, si aparece un concepto nuevo.
   - Hecho cuando: `mvn -f backend verify` pasa y los tests muestran que:
     - al cambiar "hause" por "house", "hause" no sale en las pendientes, las nuevas, el contador ni el próximo repaso, y "house" entra como nueva;
     - si "hause" vuelve, tiene el nivel, la espera, la facilidad, el fallo y la fecha de antes, y su historial sigue completo;

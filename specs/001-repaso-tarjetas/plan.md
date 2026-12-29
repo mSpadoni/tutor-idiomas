@@ -165,13 +165,14 @@ fallar(cola): sacar la primera e insertarla en min(5, tamaño)
 sesión  = { id, version, finished, group, card, counter, reviewedCount, nextReviewOn }
 card    = { id, word, ipa, meaning, exampleEn, exampleEs, canMarkKnown }
 counter = { newCards, failed, toReview }
-group   = NEW, FAILED o REVIEW```
+group   = NEW, FAILED o REVIEW
+```
 
 ## Cambios en la lista del mazo
 
 ### Al arrancar
 ```
-CardFileLoader (solo lee y traduce)
+CardFileLoader (decide qué cargar; CardFileReader lee y traduce)
   si el archivo está  -> importCards(lista)
   si falta            -> importSampleIfDeckIsEmpty(muestra)      RF-47
   si no se puede leer -> error con la ruta y la causa            RF-49
@@ -187,10 +188,10 @@ importSampleIfDeckIsEmpty(muestra)
   si hay alguna tarjeta guardada -> no hace nada
   si no -> importCards(muestra)
 ```
-- **Lista vacía:** es una regla más de `CardListValidator`. Un archivo sin contenido, mal escrito o con una tarjeta `null` lo rechaza `CardFileLoader`, con un mensaje en español. RF-49
+- **Lista vacía:** es una regla más de `CardListValidator`. Un archivo sin contenido, mal escrito o con una tarjeta `null` lo rechaza `CardFileReader`, con un mensaje en español. RF-49
 - **Reserva:** el servidor puede recibir pedidos mientras carga la lista. Con ella, abrir una sesión en ese momento espera. RF-42
 - **Repositorio:** `CardRepository` cambia `saveContents` por `replaceDeck`, que devuelve los ids de las que ocultó en esa carga, y suma `isDeckEmpty`.
-- **Una tarea por clase:** `CardFileLoader` lee, `CardListValidator` busca errores, `JpaCardRepository` guarda y `SessionQueue` saca tarjetas de la cola. `ImportCardsUseCase` solo los llama en orden.
+- **Una tarea por clase:** `CardFileLoader` decide qué cargar, `CardFileReader` lee el archivo, `CardListValidator` busca errores, `JpaCardRepository` guarda y `SessionQueue` saca tarjetas de la cola. `ImportCardsUseCase` solo los llama en orden.
 
 ### Qué pasa con lo que ya existía
 - **Consultas:** `findDue`, `findNew` y `findNextReviewDate` ignoran las ocultas. `countFirstSeenOn` las sigue contando, porque esas respuestas gastaron el límite de hoy. RF-42
@@ -208,6 +209,7 @@ CAMBIAN en cards/
 │                      port/CardRepository   replaceDeck e isDeckEmpty
 └── adapter/
     ├── in/file/           CardFileLoader    distingue si el archivo falta o no se puede leer
+    │                      CardFileReader    nueva: lee el archivo y arma los mensajes de error
     └── out/persistence/   WordCardEntity    la columna hidden
                            JpaCardRepository agrega, corrige, oculta y vuelve a mostrar
                            WordCardJpa       pendientes y nuevas, sin ocultas
@@ -271,4 +273,4 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - RF-42: columna `hidden`, las tres consultas y `SessionQueue.withoutCards`.
 - RF-43: `replaceDeck`, que vuelve a mostrar la tarjeta sin tocar `card_progress`.
 - RF-47: `CardFileLoader` e `importSampleIfDeckIsEmpty`.
-- RF-49: `CardListValidator`, `CardFileLoader` y la transacción.
+- RF-49: `CardListValidator`, `CardFileReader` y la transacción.
