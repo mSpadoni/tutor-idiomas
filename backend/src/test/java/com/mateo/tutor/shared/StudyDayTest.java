@@ -47,6 +47,7 @@ class StudyDayTest {
     /** Crea un StudyDay con la hora fija. Se escribe la del usuario; el reloj queda en UTC, como en un servidor. */
     private static StudyDay studyDayAt(LocalDateTime userTime) {
         // Clock.fixed: reloj detenido en un momento. Se puede usar porque StudyDay recibe el reloj por constructor.
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var clock = Clock.fixed(userTime.atZone(BUENOS_AIRES).toInstant(), ZoneOffset.UTC);
         return new StudyDay(clock, BUENOS_AIRES);
     }

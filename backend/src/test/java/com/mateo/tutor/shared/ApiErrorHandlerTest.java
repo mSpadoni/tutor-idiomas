@@ -2,6 +2,9 @@ package com.mateo.tutor.shared;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.mateo.tutor.shared.errors.ConflictException;
+import com.mateo.tutor.shared.errors.InvalidDataException;
+import com.mateo.tutor.shared.errors.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import org.junit.jupiter.api.Test;
@@ -27,6 +30,7 @@ class ApiErrorHandlerTest {
     // @Test: marca un método que JUnit ejecuta como test.
     @Test
     void invalidFieldReturns400WithItsMessage() {
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var response = mvc.post().uri("/limit").contentType(MediaType.APPLICATION_JSON).content("{\"value\": 11}");
 
         assertThat(response).hasStatus(400).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
@@ -59,6 +63,44 @@ class ApiErrorHandlerTest {
         assertThat(response).bodyText().doesNotContain("tabla secreta");
     }
 
+    /** Un error que hereda de InvalidDataException tiene que responder 400, con su mensaje en detail. */
+    @Test
+    void invalidDataReturns400WithItsMessage() {
+        var response = mvc.get().uri("/invalid-data");
+
+        assertThat(response).hasStatus(400).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response).bodyJson().extractingPath("$.detail").isEqualTo("Ese dato no se acepta.");
+    }
+
+    /** Un error que hereda de NotFoundException tiene que responder 404, con su mensaje en detail. */
+    @Test
+    void notFoundReturns404WithItsMessage() {
+        var response = mvc.get().uri("/not-found");
+
+        assertThat(response).hasStatus(404).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response).bodyJson().extractingPath("$.detail").isEqualTo("Eso no existe.");
+    }
+
+    /** Un error que hereda de ConflictException tiene que responder 409, con su mensaje en detail. */
+    @Test
+    void conflictReturns409WithItsMessage() {
+        var response = mvc.get().uri("/conflict");
+
+        assertThat(response).hasStatus(409).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response).bodyJson().extractingPath("$.detail").isEqualTo("Ahora no se puede hacer.");
+    }
+
+    /** Un IllegalArgumentException es una falla del código: responde 500 con el mensaje general, sin su texto. */
+    @Test
+    void programmingErrorReturns500WithoutInternalDetails() {
+        var response = mvc.get().uri("/programming-error");
+
+        assertThat(response).hasStatus(500).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(response).bodyText().doesNotContain("dato interno");
+        assertThat(response).bodyJson().extractingPath("$.detail")
+                .isEqualTo("Ocurrió un error inesperado. Volvé a intentar.");
+    }
+
     /** Controller de mentira, con una ruta para cada tipo de error. */
     // @RestController: clase que recibe pedidos HTTP y responde datos, como un router de Express.
     @RestController
@@ -76,6 +118,59 @@ class ApiErrorHandlerTest {
         @GetMapping("/broken")
         void fail() {
             throw new IllegalStateException("tabla secreta");
+        }
+
+        /** Falla siempre con un error propio de dato no válido. */
+        @GetMapping("/invalid-data")
+        void failWithInvalidData() {
+            throw new TestInvalidDataException();
+        }
+
+        /** Falla siempre con un error propio de algo que no existe. */
+        @GetMapping("/not-found")
+        void failWithNotFound() {
+            throw new TestNotFoundException();
+        }
+
+        /** Falla siempre con un error propio de algo que ahora no se puede hacer. */
+        @GetMapping("/conflict")
+        void failWithConflict() {
+            throw new TestConflictException();
+        }
+
+        /** Falla siempre como una falla del código, con un texto que el usuario no tiene que ver. */
+        @GetMapping("/programming-error")
+        void failWithProgrammingError() {
+            throw new IllegalArgumentException("dato interno");
+        }
+    }
+
+    /** Error de prueba de dato no válido. Imita a los que va a tener cada módulo en su carpeta errors. */
+    // extends: hereda de la base. ApiErrorHandler no conoce esta clase: la reconoce por su base.
+    static class TestInvalidDataException extends InvalidDataException {
+
+        /** Crea el error con su mensaje fijo. */
+        // super(...): llama al constructor de la clase de la que hereda.
+        TestInvalidDataException() {
+            super("Ese dato no se acepta.");
+        }
+    }
+
+    /** Error de prueba de algo que no existe. */
+    static class TestNotFoundException extends NotFoundException {
+
+        /** Crea el error con su mensaje fijo. */
+        TestNotFoundException() {
+            super("Eso no existe.");
+        }
+    }
+
+    /** Error de prueba de algo que ahora no se puede hacer. */
+    static class TestConflictException extends ConflictException {
+
+        /** Crea el error con su mensaje fijo. */
+        TestConflictException() {
+            super("Ahora no se puede hacer.");
         }
     }
 

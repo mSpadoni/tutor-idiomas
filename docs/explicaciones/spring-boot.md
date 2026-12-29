@@ -25,11 +25,21 @@ Cuando un pedido falla:
 - **`@Configuration` y `@Bean`:** métodos que crean beans de clases que no son nuestras, como `Clock`.
 - **`@Value("${...}")`:** lee un valor de `application.yml`. Spring lo convierte al tipo pedido, como `ZoneId`.
 - **`@RestControllerAdvice` y `@ExceptionHandler`:** manejo de errores para todos los controllers, como el middleware `(err, req, res, next)` de Express.
-- **`@Order`:** decide qué manejador se prueba primero. El común va último, porque atrapa cualquier error; el de cada módulo lleva `@Order(0)`.
+- **Un solo manejador:** `ApiErrorHandler` atiende los errores de todos los módulos. Cada error propio hereda de una base de `shared/errors/`, y esa base decide el código: `InvalidDataException` da 400, `NotFoundException` da 404 y `ConflictException` da 409. Si más de un `@ExceptionHandler` sirve, Spring usa el del tipo más cercano al error.
 - **`ProblemDetail`:** clase de Spring con el formato estándar de errores de una API (RFC 9457).
 - **`record`:** clase corta para datos que no cambian. Java genera el constructor, la comparación y los métodos para leer cada campo.
 - **springdoc:** arma la página de Swagger a partir de los controllers. Está en `/swagger-ui.html`.
+- **`JdbcClient`:** ejecuta SQL escrito a mano y pasa cada valor por separado, con `.param(...)`. Lo usa `ReviewRecordRepository`: `progress` solo agrega filas y necesita `ON CONFLICT`, que es propio de PostgreSQL. `cards` usa JPA (ver `jpa-hibernate.md`).
+- **`JsonMapper`:** convierte JSON en objetos, como `JSON.parse`, pero con un tipo definido. Es de Jackson, la librería que Spring usa para el JSON de la API. Con ella `CardFileReader` lee las tarjetas.
 - **`open-in-view: false`:** la conexión con la base se usa solo en el caso de uso y no queda abierta hasta terminar la respuesta.
+
+En los tests:
+- **`@SpringBootTest`:** enciende la app entera. Por defecto no abre un puerto y los pedidos se simulan con `MockMvcTester`, parecido a probar una app de Express con Supertest.
+- **`RANDOM_PORT`:** la misma anotación, pero con el servidor abierto en un puerto libre. Lo usa solo `ReviewJourneyTest`, que recorre un repaso entero como lo haría la pantalla.
+- **`RestTestClient`:** hace los pedidos a ese servidor y comprueba las respuestas. Lo prepara `@AutoConfigureRestTestClient`.
+- **`@Transactional` en un test:** deshace al final lo que guardó. No sirve con `RANDOM_PORT`: el servidor trabaja en otro hilo, con su propia transacción.
+- **`@BeforeAll`:** método de JUnit que se ejecuta una vez, antes del primer test de la clase, como `beforeAll` en Jest.
+- **`assumeTrue`:** si la condición no se cumple, el test se saltea en lugar de fallar. `CardContentTest` lo usa porque `content/cards.json` no está en GitHub.
 
 ## Ejemplo de nuestro código
 `backend/src/main/java/com/mateo/tutor/shared/StudyDay.java`:
@@ -40,10 +50,18 @@ public LocalDate today() {
 ```
 A las 5:59 del 10 de marzo, restar 6 horas da las 23:59 del 9: el día es 9. A las 6:01 da las 0:01 del 10: el día es 10.
 
+`backend/src/test/java/com/mateo/tutor/cards/adapter/in/web/ReviewJourneyTest.java`:
+```java
+return client.get().uri("/api/deck").exchange().expectStatus().isOk()
+        .expectBody(DeckResponse.class).returnResult().getResponseBody();
+```
+Hace el pedido, comprueba que dé 200 y convierte el JSON en un `DeckResponse`.
+
 ## Errores comunes
 - **`LocalDate.now()` suelto:** usa la zona del servidor y cambia a medianoche. Hay que pedirle el día a `StudyDay`.
-- **Un error propio llega como 500:** al manejador del módulo le falta `@Order(0)` y respondió el común.
+- **Un error propio llega como 500:** no hereda de ninguna de las tres bases de `shared/errors/`, y Spring lo trató como un error inesperado.
 - **`Could not resolve placeholder 'DB_APP_PASSWORD'`:** falta `infra/.env`.
+- **Unir un valor al texto del SQL:** permite que un dato cambie la consulta (inyección SQL). Con `.param(...)` viaja siempre como dato.
 - **`Port 8080 was already in use`:** hay otra app en ese puerto, por ejemplo un Keycloak.
 
 ## Preguntas de entrevista
@@ -52,3 +70,9 @@ Una clase recibe lo que necesita en lugar de crearlo. Eso la separa de los detal
 
 **¿Cómo manejás los errores en la API?**
 Con un `@RestControllerAdvice` que convierte las excepciones en `ProblemDetail`. Los controllers no tienen try/catch y el cliente siempre recibe el mismo formato, sin detalles internos.
+
+**¿Cuándo usás SQL a mano y cuándo JPA?**
+JPA cuando leo objetos, los cambio y los vuelvo a guardar. SQL con `JdbcClient` cuando la operación es una sola y depende de algo de la base, como `ON CONFLICT` en el historial.
+
+**¿Para qué un test con un puerto real si ya simulás los pedidos?**
+Los simulados son más rápidos y cubren cada caso. El del puerto real recorre un repaso completo, desde el pedido hasta la base, y comprueba que las piezas funcionan juntas.

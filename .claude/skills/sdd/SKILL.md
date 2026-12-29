@@ -9,7 +9,7 @@ Están en `.claude/commands/`, uno por fase. Los lanza el usuario: no empieces u
 Si el usuario nombra uno, abrí su archivo y seguilo. `$ARGUMENTS` es lo que escribió después del nombre: solo lo usan `sdd-init`, `sdd-spec`, `sdd-implement` y `sdd-change`.
 
 - **Una vez por proyecto:** `sdd-init`, que crea `AGENTS.md`, `MEMORY.md` y `docs/constitution.md`.
-- **Por cada spec:** `sdd-spec` → `sdd-clarify` → `sdd-plan` → `sdd-tasks` → `sdd-implement` (una tarea por agente) → `sdd-validate`.
+- **Por cada spec:** `sdd-spec` → `sdd-clarify` → `sdd-plan` → `sdd-tasks` → `sdd-implement` (un grupo por agente) → `sdd-validate`.
 - **En cualquier momento:** `sdd-change` para cambiar un requisito y `sdd-status` para saber dónde estás.
 
 ## Spec activa
@@ -40,5 +40,11 @@ Están en `.claude/skills/sdd/plantillas/`. Para crear un archivo, copiá su pla
 - Al terminar cada fase, actualizá `MEMORY.md`.
 
 ## Tareas en paralelo
-Las tareas se numeran Tx.y. Mismo x: en orden de y. Distinto x: a la vez, cuando el grupo 0 está terminado. Una tarea con "Depende de" espera a las que nombra.
-Cada agente trabaja en un solo grupo, en su propia rama y en su propia copia del proyecto (`git worktree`), y no toca archivos de otro grupo. `MEMORY.md` se actualiza al juntar las ramas.
+**Grupo:** conjunto de tareas relacionadas entre sí que conviene revisar juntas. Se hace en orden, lo toma un solo agente y se aprueba entero. Puede avanzar en paralelo con otro grupo mientras ninguno dependa del otro.
+
+- **Numeración:** Tx.y. La x es el grupo; la y, el orden dentro de él.
+- **Dependencias:** un grupo depende de otro si alguna de sus tareas lo nombra en "Depende de". Todos dependen del grupo 0.
+- **Aprobación:** primero lo revisa el reviewer y después lo aprueba el usuario. Si pasa el reviewer, ya puede empezar otro grupo que no dependa de él. El que depende espera a que el usuario lo apruebe.
+- **Commits:** ninguno hasta que el usuario apruebe el grupo. Después, uno por tarea; si dos tareas del grupo tocan el mismo archivo, va en el commit de la última que lo cambió.
+
+Cada agente trabaja en su grupo, en su propia rama y en su propia copia del proyecto (`git worktree`), y no toca archivos de otro grupo. `MEMORY.md` se actualiza al juntar las ramas.

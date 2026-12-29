@@ -50,6 +50,7 @@ class CardReviewedDeliveryTest {
     // @Test: marca un método que JUnit ejecuta como test.
     @Test
     void deliveredReviewIsMarkedAsCompleted() {
+        // var: Java deduce el tipo por el valor, y ese tipo ya no cambia. En JavaScript, var sí permite cambiarlo.
         var review = reviewOf(1);
 
         publish(review);
@@ -75,6 +76,7 @@ class CardReviewedDeliveryTest {
     void reviewIsNotDeliveredWhenTheTransactionIsRolledBack() {
         var review = reviewOf(2);
 
+        // "status -> { ... }" es una función que recibe un dato: Spring la llama y le pasa la transacción en curso.
         // setRollbackOnly: pide deshacer todo al terminar la transacción, en lugar de guardarlo.
         transaction.executeWithoutResult(status -> {
             events.publishEvent(review);
@@ -108,10 +110,12 @@ class CardReviewedDeliveryTest {
                 .query(Long.class).single();
     }
 
-    /** Crea un aviso de ejemplo para esa tarjeta: respuesta "Bien", de vista 1 a vista 2. */
+    /** Crea un aviso de ejemplo para esa tarjeta: "Bien", de vista 1 a vista 2 y de 1 a 3 días de espera. */
     private static CardReviewed reviewOf(long cardId) {
         return new CardReviewed(
-                UUID.randomUUID(), cardId, ReviewType.GOOD, Instant.parse("2027-03-10T12:00:00Z"), 1, 2);
+                UUID.randomUUID(), cardId, ReviewType.GOOD, Instant.parse("2027-03-10T12:00:00Z"),
+                // En orden, antes y después: nivel, espera en días y facilidad (250 es 2,50; "Bien" no la cambia).
+                1, 2, 1, 3, 250, 250);
     }
 
     /** Imita a un módulo que escucha los avisos, como progress más adelante. Anota los que recibe. */

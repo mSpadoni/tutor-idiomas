@@ -16,27 +16,28 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
     │   ├── reader/                capas · MVP
     │   ├── progress/              MVC + CQRS · MVP
     │   ├── phonetics/ (MVC), llm/, speech/ (hexagonal) · después
-    │   └── shared/                formato común de errores
+    │   └── shared/                errores base (errors/) y su manejador
     └── test/java/com/mateo/tutor/<módulo>/   tests de cada módulo
 ```
 ## Comandos (desde la spec 001)
-- Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test`
+- Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test` y `npm --prefix frontend test`
+- Servidor: `mvn -f backend spring-boot:run` · Pantalla: `npm --prefix frontend run dev`
 ## Convenciones
 - Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios, commits y documentación en español.
 - Cada clase, método y test lleva arriba un comentario corto y simple que dice qué hace (en un test, qué comprueba y qué tiene que pasar). Dentro del código, los comentarios explican el porqué. Las anotaciones y los conceptos nuevos se explican en una línea la primera vez que aparecen en cada archivo.
 - Patrones de diseño comunes, solo si resuelven un problema. Cada endpoint se documenta en Swagger. Interfaz pensada primero para celular, con componentes reutilizables y contraste WCAG AA.
-- Cada módulo tiene su carpeta `errors/` con sus errores y su manejador (400, 404, 409). Los controllers no tienen reglas ni try/catch.
+- Cada módulo tiene su carpeta `errors/` con sus errores, que heredan de las bases de `shared/errors/` (400, 404, 409). Los atiende un solo manejador, `ApiErrorHandler`. Los controllers no tienen reglas ni try/catch.
 ## Modo tutor
 - El usuario está aprendiendo este stack. Explicá en español, con detalle y sin analogías. Ya conoce Node.js, Express, React, MongoDB y Keycloak: compará con eso cuando ayude.
 - Antes de cada tarea: qué vas a hacer, con qué tecnología, por qué así y qué alternativa había. Al terminar: qué hace cada archivo, cada anotación o concepto nuevo y el recorrido de los datos.
 - Guardá lo explicado en `docs/explicaciones/<tecnologia>.md`, un archivo por tecnología, con el formato de `_plantilla.md`. Si ya existe, completalo sin repetir. Las preguntas de entrevista van ahí, no en el chat.
 - Si el usuario pide "sin modo tutor", no expliques en el chat, pero guardá igual la explicación en su archivo.
 ## Reglas de dominio
-- Estados de una palabra: nueva (azul), vista de 1 a 5 (resaltada) y aprendida (sin resaltar). A mayor nivel, menos repasos; la aprendida también se repasa.
+- Estados de una palabra: nueva (azul), vista de 1 a 5 (resaltada) y aprendida (sin resaltar). La aprendida también se repasa; en las tarjetas, se llega a ella solo con "Ya la sé".
 - El lector muestra cada palabra con el color de su nivel y permite cambiarlo al tocarla. Las tarjetas usan el mismo nivel, pero no lo muestran: se guarda solo en `cards`.
-- El primer fallo no baja el nivel. Desde el segundo, cada uno lo baja en 1, hasta vista 1, aunque hayan pasado varios días, hasta que haya un "Bien" en una sesión posterior.
-- Una tarjeta que no se repasa a tiempo también baja sola, de a un nivel. Las aprendidas tienen 2 días de margen. Los números están en la skill `fechas-y-repasos`.
-- Cada repaso y cada baja por atraso se guarda como un registro nuevo. Las fechas se calculan con el "hoy" de la zona horaria del usuario, que empieza a las 6:00.
+- Cada tarjeta guarda su espera (días hasta el próximo repaso) y su facilidad (por cuánto se multiplica la espera al acertar), como en Anki. El nivel va aparte: "Bien" sube uno, hasta vista 5, y un fallo baja uno y vuelve la espera a 1 día.
+- El atraso no baja el nivel ni la facilidad: acorta la próxima espera al acertar, y solo en las tarjetas que tocaban en los días perdidos. Los números están en la skill `fechas-y-repasos`.
+- Cada repaso se guarda como un registro nuevo. Las fechas se calculan con el "hoy" de la zona horaria del usuario, que empieza a las 6:00.
 ## Memoria
 - Al empezar, leé `MEMORY.md`. Al terminar, actualizalo: estado, decisiones con su porqué y errores a evitar. Máximo 50 líneas, sin claves ni datos personales.
 - Si algo de `MEMORY.md` pasa a ser una regla permanente, proponé moverlo a este archivo en lugar de dejarlo allá.

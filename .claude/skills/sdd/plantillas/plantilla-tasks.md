@@ -1,7 +1,7 @@
 # Tareas NNN — <Nombre de la funcionalidad>
 
 Estado: borrador | aprobadas
-Mismo grupo: en orden. Grupos distintos: en paralelo, cuando el grupo 0 esté terminado.
+Cada grupo se hace en orden y se aprueba entero. Dos grupos van en paralelo si ninguno depende del otro y el grupo 0 está aprobado.
 
 ## Grupo 0: base común
 - [ ] **T0.0. <Descripción>.** RF-x

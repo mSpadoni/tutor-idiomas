@@ -1,6 +1,6 @@
 package com.mateo.tutor.cards;
 
-/** Por qué cambió una tarjeta: una de las tres respuestas del usuario, o un atraso. */
+/** Las tres respuestas que el usuario puede dar a una tarjeta. */
 // enum: un tipo que solo admite los valores de esta lista. Cualquier otro no compila.
 public enum ReviewType {
     /** "Otra vez". */
@@ -8,7 +8,5 @@ public enum ReviewType {
     /** "Bien". */
     GOOD,
     /** "Ya la sé". */
-    KNOWN,
-    /** Bajó sola por no repasarla a tiempo. */
-    OVERDUE
+    KNOWN
 }

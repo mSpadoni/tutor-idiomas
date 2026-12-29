@@ -51,11 +51,15 @@ public class TestDatabaseConfig {
     @Bean
     // DynamicPropertyRegistrar: agrega valores de configuración desde el código, mientras la app arranca.
     DynamicPropertyRegistrar databaseProperties(PostgreSQLContainer postgres) {
+        // "properties -> { ... }" es una función que recibe un dato: Spring la llama y le pasa dónde anotar.
         return properties -> {
             // "postgres::getJdbcUrl" es una función corta: llama a ese método cuando se necesita el valor.
             properties.add("spring.datasource.url", postgres::getJdbcUrl);
+            // "() -> ..." es una función, como en JavaScript: se pasa sin ejecutar y la llama quien la recibe.
             properties.add("spring.datasource.password", () -> APP_PASSWORD);
             properties.add("spring.flyway.password", () -> OWNER_PASSWORD);
+            // Siempre las 10 de muestra: así el resultado no depende de si esta PC tiene content/cards.json.
+            properties.add("tutor.cards.file", () -> "classpath:cards-sample.json");
         };
     }
 }

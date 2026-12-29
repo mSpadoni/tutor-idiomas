@@ -1,6 +1,6 @@
 # Spec 001 — Repaso de tarjetas
 
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia app, que después va a sumar lector y progreso. Esta versión tiene lo mínimo para estudiar de verdad: ver una palabra, darla vuelta, decir si la recordaba y dejar que la app decida cuándo vuelve, con las 250 palabras más frecuentes. Usa "Otra vez" y "Bien" en lugar de los cuatro botones de Anki, como ya lo tiene el usuario, y suma "Ya la sé". Deshacer, audio, tabla de estado y los demás mazos van en la spec 002.
@@ -11,20 +11,23 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 ## Historias de usuario
 - HU-1: Como estudiante quiero repasar las palabras que tocan hoy para recordarlas a largo plazo.
 - HU-2: Como estudiante quiero que lo que fallé vuelva en la misma sesión para terminar habiendo acertado todo.
-- HU-3: Como estudiante quiero marcar una palabra que ya sé para no repasarla desde cero.
-- HU-4: Como estudiante quiero que las palabras que dejo atrasar bajen de nivel para volver a verlas más seguido.
+- HU-3: Como estudiante quiero marcar una palabra que ya sé para que vuelva con menos frecuencia.
+- HU-4: Como estudiante quiero que las palabras que me cuestan o que dejo atrasar vuelvan más seguido.
+- HU-5: Como estudiante quiero que el mazo se actualice cuando corrijo la lista de palabras, sin perder mi progreso, para no estudiar palabras mal escritas.
 
 ## Definiciones
 - **Hoy**: el día en la zona horaria del usuario (Buenos Aires para el usuario de prueba). Empieza a las 6:00 y termina a las 5:59 siguientes. **Mañana** es el día que sigue a hoy.
-- **Nivel**: nueva, vista 1 a vista 5, o aprendida.
-- **Espera**: días hasta el próximo repaso. Vista 1, 1; vista 2, 3; vista 3, 8; vista 4, 20; vista 5, 30; aprendida, 45 al llegar y 60 después, que es el máximo.
+- **Nivel**: nueva, vista 1 a vista 5, o aprendida. Cambia con cada respuesta (RF-37) y no depende de la espera ni de la facilidad.
+- **Espera**: días entre un repaso y el próximo. Es propia de cada tarjeta, va de 1 a 120 y se redondea al entero más cercano (la mitad, hacia arriba).
+- **Facilidad**: número por el que se multiplica la espera al acertar. Es propia de cada tarjeta, empieza en 2,50 y va de 1,30 a 3,00.
 - **Pendiente**: tarjeta que no es nueva y cuyo próximo repaso es hoy o una fecha anterior.
 - **Sesión**: las pendientes más las nuevas que corresponden al día en que empieza. Termina cuando la última respuesta de cada tarjeta es "Bien" o "Ya la sé", o en los casos de RF-14.
 - **Repetición**: vuelta de una tarjeta fallada dentro de la misma sesión.
 - **Contador**: tres números, como en Anki, con las tarjetas que faltan hoy: **nuevas** en azul, **falladas** que tienen que volver en la sesión en rojo y **para repasar** en verde. Cada tarjeta se cuenta en un solo número.
 - **Fallo sin recuperar**: una tarjeta lo tiene desde que falla hasta que recibe un "Bien" en una sesión posterior. No vence.
-- **Días de atraso**: días que pasaron desde la fecha del próximo repaso sin repasar la tarjeta. En las aprendidas, los 2 primeros no cuentan.
-- **Tolerancia**: días de atraso que hacen falta para la próxima baja de nivel. Es 1 para la primera baja, 2 para la segunda, 4 para la tercera, 6 para la cuarta y 5 desde la quinta.
+- **Días de atraso**: días que pasaron desde la fecha del próximo repaso hasta hoy.
+- **Lista del mazo**: las palabras y su contenido, escritos fuera de la app. La app la lee cada vez que arranca. La palabra identifica a la tarjeta: si cambia cómo está escrita, es otra tarjeta.
+- **Oculta**: tarjeta que estuvo en el mazo y cuya palabra ya no está en la lista.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -32,6 +35,13 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - RF-1: EL SISTEMA incluye un mazo con una tarjeta por cada una de las 250 palabras más frecuentes (puestos 1 a 250), gramaticales incluidas y sin repetidas.
 - RF-2: EL SISTEMA guarda en cada tarjeta la palabra, su pronunciación escrita (IPA), su significado en español, una única frase de ejemplo fija en inglés que usa la palabra y la traducción de esa frase. "In", "on" y "at" se enseñan con su significado de lugar, como estar dentro de una caja.
 - RF-3: EL SISTEMA usa solo frases propias, escritas para esta app o tomadas del contenido propio del lector de frases. No se copian del mazo original ni de diccionarios.
+
+### Cambios en la lista del mazo
+- RF-41: CUANDO la app arranca con una lista sin errores, EL SISTEMA deja en el mazo exactamente las palabras de la lista: agrega como nuevas las que nunca estuvieron y oculta las que ya no están. SI de una palabra cambia solo otro dato, como la frase o el significado, ENTONCES lo actualiza y la tarjeta conserva su progreso.
+- RF-42: MIENTRAS una tarjeta está oculta, EL SISTEMA no la muestra ni la cuenta en el contador, en las pendientes, en las nuevas por ver ni en la fecha del próximo repaso, y la saca de la sesión abierta si le faltaba responderla o volver a mostrarla por un fallo. Conserva su progreso y todo su historial.
+- RF-43: CUANDO la palabra de una tarjeta oculta vuelve a la lista, EL SISTEMA la muestra otra vez con el nivel, la espera, la facilidad, el fallo sin recuperar y la fecha del próximo repaso que tenía.
+- RF-47: SI la lista falta cuando la app arranca, ENTONCES EL SISTEMA conserva el mazo como estaba. Solo si el mazo está vacío carga las 10 tarjetas de muestra.
+- RF-49: SI la lista está, pero vacía o con errores, ENTONCES EL SISTEMA no arranca, dice en el mensaje de arranque qué hay que corregir y en qué tarjeta, si es de una, y no cambia nada del mazo ni del progreso. Tampoco carga las tarjetas de muestra. Es un error que la lista no se pueda leer, que a una tarjeta le falte su puesto o un dato de RF-2, o que se repita una palabra o un puesto. No lo es que tenga más o menos de 250 palabras.
 
 ### Sesión
 - RF-4: CUANDO el usuario abre el repaso, EL SISTEMA arma la sesión con todas las pendientes y con nuevas hasta completar el límite diario.
@@ -49,27 +59,26 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - RF-15: CUANDO termina la sesión porque se acertaron todas las tarjetas, EL SISTEMA indica cuántas se repasaron y cuándo es el próximo repaso.
 
 ### Respuestas y niveles
-- RF-16: CUANDO el usuario responde por primera vez una tarjeta nueva, con "Bien" o con "Otra vez", EL SISTEMA la pasa a vista 1 y programa el próximo repaso para mañana.
-- RF-17: CUANDO el usuario responde "Bien" a una tarjeta de vista 1 a vista 5 que no falló en esta sesión, EL SISTEMA sube su nivel en uno (vista 5 pasa a aprendida) y programa el próximo repaso con la espera del nivel nuevo.
-- RF-18: CUANDO el usuario responde "Bien" a una aprendida que no falló en esta sesión, EL SISTEMA la mantiene aprendida y programa el próximo repaso a 60 días, o a 45 si tenía un fallo sin recuperar.
+- RF-16: CUANDO el usuario responde por primera vez una tarjeta nueva, con "Bien" o con "Otra vez", EL SISTEMA la pasa a vista 1, le asigna una espera de 1 día y una facilidad de 2,50, y programa el próximo repaso para mañana. Los demás fallos de esa sesión no cambian esos valores.
+- RF-17: CUANDO el usuario responde "Bien" a una tarjeta que no es nueva y que no falló en esta sesión, EL SISTEMA multiplica su espera por su facilidad y programa el próximo repaso con el resultado. La espera nueva es al menos 1 día mayor que la anterior, pero nunca pasa de 120. "Bien" no cambia la facilidad.
 - RF-19: CUANDO el usuario responde "Otra vez", EL SISTEMA vuelve a mostrar la tarjeta después de otras 5. SI quedan menos de 5, ENTONCES la muestra después de las que queden, sin tiempo de espera.
-- RF-20: CUANDO falla una tarjeta que no es nueva y no tiene un fallo sin recuperar, EL SISTEMA mantiene su nivel, también si es aprendida, y programa el próximo repaso para mañana.
-- RF-21: CUANDO falla una tarjeta con un fallo sin recuperar, EL SISTEMA baja su nivel en uno (aprendida pasa a vista 5), nunca menos que vista 1, y programa el próximo repaso para mañana.
-- RF-22: CUANDO el usuario responde "Bien" en una repetición, EL SISTEMA da la tarjeta por terminada en esta sesión, sin subir su nivel y con el próximo repaso para mañana.
+- RF-20: CUANDO falla por primera vez en la sesión una tarjeta que no es nueva, EL SISTEMA vuelve su espera a 1 día, baja su facilidad en 0,20, nunca menos que 1,30, y programa el próximo repaso para mañana. Los demás fallos de esa sesión no cambian su facilidad ni su nivel.
+- RF-22: CUANDO el usuario responde "Bien" en una repetición, EL SISTEMA da la tarjeta por terminada en esta sesión, sin cambiar su nivel, su espera ni su facilidad y con el próximo repaso para mañana.
+- RF-37: CUANDO se aplica RF-17, EL SISTEMA sube el nivel de la tarjeta en uno, hasta vista 5; una aprendida sigue aprendida. CUANDO se aplica RF-20, lo baja en uno, hasta vista 1; una aprendida pasa a vista 5. Una tarjeta pasa a aprendida solo con "Ya la sé".
 
 ### Atraso
-- RF-23: CUANDO los días de atraso de una tarjeta, fallada o no, llegan a su tolerancia, EL SISTEMA baja su nivel en uno, la mantiene pendiente, pasa a la tolerancia siguiente y cuenta los días para la próxima baja desde ese momento. Si no tenía bajas anteriores, una tarjeta en vista 5 baja 1, 3, 7 y 13 días después de la fecha, y una aprendida, 3, 5, 9, 15 y 20 días después.
-- RF-24: CUANDO una tarjeta llega a vista 1, EL SISTEMA vuelve a empezar por la primera tolerancia. Una tarjeta en vista 1 no baja más.
-- RF-25: CUANDO el usuario vuelve después de varios días, EL SISTEMA aplica las bajas por atraso antes de mostrar la tarjeta y antes de aplicar su respuesta.
+- RF-23: CUANDO el usuario responde "Bien" a una tarjeta del caso RF-17 con atraso, EL SISTEMA acorta la espera que resulta de RF-17, después de aplicar el máximo de 120: con 1 o 2 días no cambia, de 3 a 7 la reduce un 20 % y con 8 o más un 40 %. Se redondea una sola vez, al final. En estos dos casos la espera puede quedar igual o menor que la anterior, pero nunca menos que 1 día. La facilidad no cambia y el nivel sube igual, según RF-37.
+- RF-39: MIENTRAS una tarjeta está atrasada y sin responder, EL SISTEMA la mantiene pendiente, sin cambiar su nivel, su espera ni su facilidad. El atraso de una tarjeta no afecta a las demás: las que no tocaban en los días perdidos siguen igual.
+- RF-40: SI una tarjeta atrasada falla o se marca "Ya la sé", ENTONCES EL SISTEMA aplica solo RF-20 o RF-26, sin descontar además el atraso.
 
 ### Ya la sé
-- RF-26: CUANDO el usuario elige "Ya la sé", EL SISTEMA pasa la tarjeta a aprendida, la da por terminada en la sesión y programa el próximo repaso a 45 días, o a 60 si ya era aprendida.
+- RF-26: CUANDO el usuario elige "Ya la sé", EL SISTEMA pasa la tarjeta a aprendida, sube su facilidad a 3,00, multiplica su espera por 3, sin pasar de 120 días, la da por terminada en la sesión y programa el próximo repaso con el resultado. Una tarjeta nueva cuenta como si su espera fuera de 1 día. No hay una espera mínima.
 - RF-35: MIENTRAS una tarjeta tiene un fallo sin recuperar, EL SISTEMA muestra "Ya la sé" deshabilitada.
 - RF-27: SI la tarjeta marcada "Ya la sé" era nueva, ENTONCES EL SISTEMA la cuenta en el límite de nuevas de hoy.
 - RF-28: EL SISTEMA muestra "Ya la sé" como un botón junto a "Otra vez" y "Bien", en ese orden: "Otra vez", "Bien", "Ya la sé".
 
 ### Historial
-- RF-29: EL SISTEMA guarda cada respuesta y cada baja por atraso como un registro nuevo, con la tarjeta, el tipo ("Otra vez", "Bien", "Ya la sé" o "atraso"), el momento y el nivel antes y después. Ningún registro se modifica ni se borra.
+- RF-29: EL SISTEMA guarda cada respuesta como un registro nuevo, con la tarjeta, el tipo ("Otra vez", "Bien" o "Ya la sé"), el momento, y el nivel, la espera y la facilidad antes y después. Ningún registro se modifica ni se borra.
 - RF-30: SI la misma respuesta llega más de una vez, ENTONCES EL SISTEMA la registra una sola vez.
 
 ### Errores
@@ -92,16 +101,36 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Falla a las 23:55 y acierta a las 00:05: es el mismo día y la misma sesión, y vuelve a partir de las 6:00.
 - Una sesión empieza a las 5:50 y sigue a las 6:10: es la misma, y todas sus respuestas cuentan para el día anterior. Una tarjeta que falla a las 6:05 vuelve en la sesión del día que empezó a las 6:00.
 - El usuario sale a las 5:55 sin terminar y vuelve a las 6:10: empieza la sesión del día nuevo.
-- Falla en vista 3 y acierta en la repetición: sigue en vista 3. Si mañana acierta, pasa a vista 4; si falla, baja a vista 2.
-- Lo mismo, pero vuelve con 4 días de atraso: la encuentra en vista 1, por las bajas de los días 1 y 3.
-- Falla tres veces en vista 4 en la misma sesión: queda en vista 2 y vuelve mañana.
-- Falla varias veces una tarjeta nueva: queda en vista 1 y vuelve mañana.
-- Una aprendida falla una vez y acierta en la repetición: sigue aprendida y vuelve mañana. Si mañana acierta, vuelve a los 45 días; si falla, baja a vista 5 y vuelve al día siguiente.
-- Una aprendida se repasa con 1 o 2 días de atraso: no baja. Con 3, baja a vista 5; con 20, llega a vista 1.
-- Una tarjeta atrasada llega a vista 1 y falla: sigue en vista 1 y vuelve mañana.
+- Falla en vista 4, con una espera de 20 días y una facilidad de 2,50, y acierta en la repetición: queda en vista 3, con facilidad 2,30, y vuelve mañana. Si mañana acierta, pasa a vista 4 y vuelve a los 2 días; si falla, baja a vista 2, con facilidad 2,10, y vuelve al día siguiente.
+- Lo mismo, pero vuelve con 4 días de atraso y acierta: pasa a vista 4, la facilidad sigue en 2,30 y vuelve a los 2 días.
+- Falla tres veces la misma tarjeta en una sesión: el nivel y la facilidad bajan una sola vez, y vuelve mañana.
+- Falla varias veces una tarjeta nueva: queda en vista 1, con facilidad 2,50, y vuelve mañana.
+- Una aprendida con facilidad 3,00 falla: pasa a vista 5, con facilidad 2,80, y vuelve mañana. Si mañana acierta, sigue en vista 5 y vuelve a los 3 días. Vuelve a ser aprendida solo si el usuario elige "Ya la sé".
+- Una aprendida con una espera de 120 días se acierta con atraso: sigue aprendida, con la misma facilidad, y vuelve a los 96 días si fueron de 3 a 7, o a los 72 si fueron 8 o más.
+- Acierta con una espera de 20 días y una facilidad de 2,50: a tiempo o con 1 o 2 días de atraso, vuelve a los 50 días; con 3 a 7, a los 40; con 8 o más, a los 30.
+- Acierta siempre a tiempo desde que es nueva: las esperas son 1, 3, 8, 20, 50 y 120 días. Llega a vista 5 con la de 50 y se queda en ese nivel.
+- Tiene una facilidad de 2,30, por un fallo, y acierta siempre a tiempo: las esperas son 1, 2, 5, 12, 28, 64 y 120 días, y la facilidad sigue en 2,30.
+- Acierta con una espera de 120 días: vuelve a los 120.
+- Acierta con una espera de 1 día y una facilidad de 1,30: vuelve a los 2 días.
+- Elige "Ya la sé" en una nueva: pasa a aprendida y vuelve a los 3 días. Si después acierta siempre a tiempo, las esperas son 9, 27, 81 y 120 días.
+- Elige "Ya la sé" con una espera de 50 días: vuelve a los 120.
+- Vuelve después de varias semanas sin estudiar: cada tarjeta descuenta su atraso una sola vez, al responderla.
+- No estudia durante 4 días: las tarjetas que tocaban el primero tienen 4 días de atraso y su espera se acorta al acertarlas; las que tocaban el tercero tienen 2 y no cambian; las que tocan más adelante siguen en su fecha.
 - Se baja el límite a un número menor que las nuevas ya vistas hoy: no aparecen más nuevas hasta mañana.
 - La app está abierta en dos lugares y se responde la misma tarjeta en ambos: cuenta la primera respuesta, y el segundo lugar se actualiza.
 - Se terminaron las nuevas: la sesión tiene solo pendientes.
+- Se corrige "hause" por "house" en la lista y se reinicia la app: "hause" queda oculta con su progreso y "house" aparece como nueva, sin nada del progreso de "hause".
+- Se saca una palabra sin querer y se vuelve a poner: sigue donde estaba. Si su fecha ya pasó, está pendiente y se le aplica el atraso como a cualquier otra. Si nunca se había respondido, sigue siendo nueva.
+- La app arranca primero con las 10 tarjetas de muestra y después con la lista de 250: el mazo queda con las 250. Las de muestra que están en la lista conservan su progreso y las demás se ocultan.
+- Se corrige solo la frase de una palabra en vista 3: sigue en vista 3, con la frase nueva.
+- La lista está vacía, o a "house" le falta la traducción: la app no arranca y el mensaje dice qué corregir. Al corregirla y arrancar de nuevo, el mazo se actualiza y el progreso está intacto.
+- La lista tiene varios cambios bien hechos y una sola tarjeta con un error: no se aplica ninguno hasta corregirla.
+- La lista está vacía y el mazo también: la app no arranca. Las 10 de muestra son solo para cuando la lista falta.
+- La pantalla estaba abierta y la app no arrancó por un error en la lista: al cargar el mazo se ve el error de RF-33. El detalle de qué corregir está solo en el mensaje de arranque.
+- Sale una palabra que faltaba responder en la sesión abierta: deja la sesión y el contador baja. Si era la que estaba a la vista, la sesión sigue con la próxima. Si era la única que faltaba, la sesión termina.
+- Sale una palabra que ya se respondió hoy: esa respuesta sigue contando en el historial, en el límite de nuevas de hoy y en la cantidad de repasadas.
+- Entra una palabra cuando ya hay una sesión armada: puede aparecer desde la sesión siguiente, según el orden y el límite de siempre, o antes si se sube el límite (RF-8).
+- La pantalla de repaso quedó abierta con una palabra que salió del mazo y se la responde: la respuesta no se registra y la pantalla se actualiza.
 
 ## Fuera de alcance
 - Deshacer, audio, tabla de estado, los demás mazos y el límite de repasos: spec 002. Con 250 tarjetas nunca se llega a 999 repasos.
@@ -109,7 +138,10 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Calendario de repasos y racha. El historial se guarda desde ahora (RF-29).
 - Funciones de IA e informar errores de una tarjeta desde la app: por ahora, el usuario los avisa al agente.
 - Mostrar el nivel de la palabra con su color: va en el lector de frases.
-- Crear, editar, borrar, buscar, suspender o posponer tarjetas.
+- Crear, editar, borrar, buscar, suspender o posponer tarjetas desde la app. La lista del mazo se corrige fuera de ella.
+- Pasar el progreso de una palabra mal escrita a la corregida, y actualizar el mazo sin reiniciar la app.
+- Avisar en la pantalla qué palabras entraron o salieron del mazo: spec 003, con el rediseño de las pantallas. Eran RF-44, 45, 46, 48 y 50; esos números no se reutilizan.
+- Notificaciones: se ven cuando haya usuarios.
 - Una frase por cada significado común de la palabra, imágenes, tarjetas del español al inglés y uso sin conexión.
 
 ## Criterios de finalización
@@ -117,6 +149,8 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Las 250 tarjetas tienen todos los campos de RF-2 completos, y ninguna frase coincide con la del mazo original.
 - El significado y la pronunciación se comprobaron en diccionarios reconocidos, y quedó anotado cuál se usó. La revisión de las frases por el usuario no bloquea la entrega.
 - Demo en 375 px y en escritorio: repasar, fallar dos veces, usar "Ya la sé", salir y volver, y terminar la sesión.
+- Demo del cambio de lista: corregir una palabra, reiniciar la app y comprobar que la vieja no aparece, que la nueva entra como nueva y que el mazo tiene exactamente las palabras de la lista.
+- Demo de la lista con errores: borrar un dato de una tarjeta, ver que la app no arranca y dice cuál es, corregirlo y comprobar que el progreso sigue igual.
 
 ## Dudas abiertas
 - Ninguna.

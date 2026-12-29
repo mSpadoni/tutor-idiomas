@@ -4,6 +4,8 @@
 
 # Claves y configuración personal
 .env
+.env.*
+!.env.example
 .claude/settings.local.json
 
 # Contenido de las tarjetas: no se publica (spec 001)
