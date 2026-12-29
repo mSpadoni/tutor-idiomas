@@ -46,7 +46,7 @@ Los nombres y las carpetas salen de `plan.md`. Los tests del backend van en `bac
   - Hecho cuando: el test confirma 250 palabras con puestos 1 a 250, sin repetidas y con todos los campos; ninguna frase coincide con la del Anki; y `git status` no muestra el archivo.
 
 ## Grupo 5: integración
-- [ ] **T5.0. Unir y probar todo.** Conecta la pantalla con el servidor y las 250 tarjetas. Todos los RF.
+- [x] **T5.0. Unir y probar todo.** Conecta la pantalla con el servidor y las 250 tarjetas. Todos los RF.
   - Depende de: T1.3, T2.0, T3.1, T4.0, T8.0.
   - Archivos: configuración del proxy en `frontend/`, un test del recorrido completo en el backend y las correcciones que aparezcan.
   - Hecho cuando: pasan los comandos de verificación de `AGENTS.md` y se probó a mano, en 375 px y escritorio: repasar, fallar dos veces, "Ya la sé", salir y volver, cambiar el límite y terminar la sesión. Además, con una copia de `content/cards.json` guardada antes: corregir una palabra, reiniciar y comprobar que la vieja no aparece y que la nueva entra; y borrar un dato de una tarjeta, ver que la app no arranca y dice cuál es, corregirlo y comprobar que el progreso sigue igual.
