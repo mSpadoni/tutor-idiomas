@@ -20,7 +20,8 @@ Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React.
     └── test/java/com/mateo/tutor/<módulo>/   tests de cada módulo
 ```
 ## Comandos (desde la spec 001)
-- Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test`
+- Infraestructura: `docker compose -f infra/docker-compose.yml up -d` · Tests: `mvn -f backend test` y `npm --prefix frontend test`
+- Servidor: `mvn -f backend spring-boot:run` · Pantalla: `npm --prefix frontend run dev`
 ## Convenciones
 - Código en inglés, con nombres que describen lo que hace cada función o método: `calculateNextReviewDate`, no `process`. Interfaz, comentarios, commits y documentación en español.
 - Cada clase, método y test lleva arriba un comentario corto y simple que dice qué hace (en un test, qué comprueba y qué tiene que pasar). Dentro del código, los comentarios explican el porqué. Las anotaciones y los conceptos nuevos se explican en una línea la primera vez que aparecen en cada archivo.

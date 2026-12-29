@@ -1,6 +1,6 @@
 # Spec 001 — Repaso de tarjetas
 
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia app, que después va a sumar lector y progreso. Esta versión tiene lo mínimo para estudiar de verdad: ver una palabra, darla vuelta, decir si la recordaba y dejar que la app decida cuándo vuelve, con las 250 palabras más frecuentes. Usa "Otra vez" y "Bien" en lugar de los cuatro botones de Anki, como ya lo tiene el usuario, y suma "Ya la sé". Deshacer, audio, tabla de estado y los demás mazos van en la spec 002.

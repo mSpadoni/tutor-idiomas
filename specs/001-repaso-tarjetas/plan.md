@@ -65,12 +65,16 @@ cards/
 │   ├── OpenSessionUseCase      empieza o retoma. RF-4, 13, 14, 36
 │   ├── AnswerCardUseCase       procesa una respuesta. RF-15, 27, 30, 36
 │   ├── ChangeNewLimitUseCase   cambia las nuevas por día. RF-7, 8
+│   ├── GetNewLimitUseCase      dice cuántas nuevas se ven por día. RF-7
+│   ├── DailyCards              elige las tarjetas de un día; lo usan el mazo y la sesión. RF-4
+│   ├── SessionViewBuilder      arma lo que se muestra de una sesión. RF-15
 │   ├── ImportCardsUseCase      deja el mazo igual que la lista. RF-1, 2, 41 a 43, 47
 │   ├── CardListValidator       busca los errores de la lista. RF-49
 │   └── port/                   lo que necesita de afuera (interfaces)
 ├── adapter/              LA CONEXIÓN con el exterior
 │   ├── in/web/           recibe los pedidos de React; documentado en Swagger
-│   ├── in/file/          lee el archivo de tarjetas al iniciar
+│   ├── in/file/          lee el archivo de tarjetas al iniciar; CardFileEntry es una
+│   │                     tarjeta tal como está escrita en él
 │   └── out/persistence/  lee y escribe en la base
 └── errors/               LOS ERRORES de cards, con su mensaje. Java puro
     ├── InvalidNewLimitException    hereda de InvalidDataException. RF-34
@@ -100,7 +104,8 @@ components/
 ├── NewLimitForm      nuevas por día. RF-7, 34
 └── ErrorNotice       error y "Reintentar". RF-31, 33
 services/
-└── reviewApi         los fetch al servidor y sus tipos
+├── reviewApi         los fetch al servidor y sus tipos
+└── formatReviewDate  escribe la fecha del próximo repaso en español. RF-12, 15
 ```
 
 ## Datos
