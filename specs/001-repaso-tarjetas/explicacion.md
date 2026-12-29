@@ -15,9 +15,17 @@ Si fallás, la tarjeta reaparece 5 tarjetas después, y la sesión termina cuand
 
 El nivel va aparte de la espera. La primera respuesta pasa la palabra a vista 1, cada "Bien" sube uno, hasta vista 5, y un fallo baja uno. A aprendida se llega solo con "Ya la sé"; si la fallás, pasa a vista 5.
 
-Quedan para la spec 002: deshacer, audio, tabla de estado y los otros mazos. Tampoco hay login: la usás solo vos, en tu PC.
+**Cuando corregís la lista de palabras (cambio nuevo).** Las palabras están en un archivo. Si lo corregís y reiniciás la app, el mazo queda igual que el archivo:
+- **Cambiás "hause" por "house":** "hause" deja de aparecer y "house" entra como nueva, desde cero. El historial de "hause" no se borra: si la palabra vuelve al archivo, sigue donde estaba.
+- **Cambiás solo una frase o un significado:** se actualiza y conservás tu progreso.
+- **El archivo no está:** el mazo queda como estaba. Las 10 tarjetas de muestra se usan solo si el mazo está vacío.
+- **El archivo está vacío o tiene errores:** la app no arranca y no toca nada. En la consola donde la arrancás dice qué corregir y en qué tarjeta. Son errores un dato que falta, una palabra o un puesto repetido, o un archivo que no se puede leer. Hasta que lo corrijas no podés estudiar, pero tu progreso no corre riesgo.
 
-**Para decidir:** nada. La spec, el plan y las tareas están aprobados, también los errores comunes (grupo 7).
+Por ahora la app no te dice en pantalla qué palabras entraron o salieron. Ese aviso, el que se desvanece, va en la spec 003, junto con el rediseño de las pantallas. Todo lo que ya definiste quedó anotado en `specs/003-rediseno-pantallas/borrador.md`.
+
+Quedan para la spec 002: deshacer, audio, tabla de estado y los otros mazos. Las notificaciones se ven cuando haya usuarios. Tampoco hay login: la usás solo vos, en tu PC.
+
+**Para decidir:** nada. La spec, el plan y las tareas están aprobados, también el cambio de la lista (T8.0).
 
 ## El plan
 Hay tres piezas. La **pantalla** (React) muestra la tarjeta y avisa qué botón tocaste. El **servidor** (Spring Boot) decide el nivel y la próxima fecha. La **base de datos** (PostgreSQL) guarda todo.
@@ -52,8 +60,31 @@ Un aviso `CardReviewed` con datos imposibles es distinto: es una falla del códi
 
 **Conviene que leas vos:** "Las reglas, en pseudocódigo", porque es el corazón de la app, y "Decisiones técnicas", porque te lo pueden preguntar en una entrevista.
 
+### Cambio nuevo: corregir la lista de palabras
+**Qué pasa cuando corregís "hause" por "house" y reiniciás:**
+1. El servidor lee el archivo y lo revisa entero. Si hay un error, no arranca y no toca la base.
+2. Compara la lista con la base. "house" no estaba: la agrega como nueva. "hause" ya no está: la marca como oculta, sin borrar nada.
+3. Si "hause" te faltaba en la sesión abierta, la saca.
+4. Abrís el mazo y ves el contador ya sin "hause". "house" entra cuando le toque, como cualquier palabra nueva.
+
+Los cambios de los pasos 2 y 3 se guardan juntos: si algo falla, no queda nada a medias.
+
+**Si "hause" vuelve al archivo,** se le saca la marca de oculta. Su progreso nunca se tocó, así que sigue donde estaba.
+
+**Si tenías el repaso abierto,** tu próxima respuesta no se registra: la pantalla se actualiza y seguís con la tarjeta que corresponde. Ya funcionaba así con dos pestañas.
+
+**Decisiones importantes:**
+- La palabra se marca como oculta en una columna nueva, `hidden`. La alternativa era borrarla, pero se perdería tu progreso.
+- La base cambia con una migración nueva, la V4, que agrega solo esa columna. Una migración es un archivo que modifica las tablas. La alternativa era corregir la V2, pero si ya se aplicó en alguna base, la app no arrancaría.
+- Cada clase hace una sola cosa: una lee el archivo, otra busca errores, otra guarda en la base y otra saca tarjetas de la sesión. Una quinta las llama en orden.
+- No cambian las pantallas ni los pedidos que le hacen al servidor, y no hay librerías nuevas.
+
+**Riesgos:** lo más delicado es sacar tarjetas de una sesión abierta. Además, antes de arrancar la app hay que mirar qué migraciones tiene tu base: si tiene la V3 sin la V2, no arranca.
+
+**Conviene que leas vos:** "Cambios en la lista del mazo", en `plan.md`. Es corta.
+
 ## Las tareas
-Son 13. Las dos nuevas son T7.0 y T7.1.
+Son 14. La nueva es T8.0, y T5.0 suma una prueba.
 
 **Primero, la base**
 - **T0.0:** el proyecto vacío, que arranca y se conecta a la base. Todavía no hace nada visible.
@@ -65,8 +96,9 @@ Son 13. Las dos nuevas son T7.0 y T7.1.
 - **T1.0:** las reglas: niveles, esperas, facilidad, fallos y atraso. Se ve en los tests.
 - **T1.1:** las tablas y la carga de las tarjetas, con 10 de muestra.
 - **T1.2:** ver el mazo, empezar o retomar el repaso y cambiar las nuevas por día.
-- **T1.3:** responder una tarjeta. Al terminarla, el servidor está completo.
+- **T1.3:** responder una tarjeta. Al terminarla, ya se puede repasar.
 - **T2.0:** el historial.
+- **T8.0 (nueva):** esconder las palabras que sacaste del archivo, sin perder su progreso. Es una sola tarea porque sus partes no funcionan por separado. Se ve en los tests y, a mano, en T5.0.
 
 **Las pantallas**
 - **T3.0:** la del mazo, con datos simulados.
@@ -74,9 +106,9 @@ Son 13. Las dos nuevas son T7.0 y T7.1.
 
 **El contenido y el cierre**
 - **T4.0:** escribir las 250 tarjetas, con frases propias.
-- **T5.0:** conectar todo y probarlo. Recién acá estudiás de verdad.
+- **T5.0:** conectar todo y probarlo. Recién acá estudiás de verdad. También se corrige una palabra, se reinicia y se comprueba que la vieja no aparece y que la nueva entra.
 
-**A la vez:** cuando apruebes T0.0, pueden ir en paralelo T6.0, las pantallas y el contenido. Cuando apruebes T6.0, se suman los errores comunes y el historial. El servidor (T1.0 a T1.3) espera a que apruebes los errores comunes. T5.0 va al final.
+**A la vez:** cuando apruebes T0.0, pueden ir en paralelo T6.0, las pantallas y el contenido. Cuando apruebes T6.0, se suman los errores comunes y el historial. El servidor (T1.0 a T1.3) espera a que apruebes los errores comunes. T8.0 espera a que apruebes el servidor, y puede ir a la vez que las pantallas. T5.0 va al final.
 
 **La más difícil:** T1.0, por la cantidad de casos. T0.0 es la más larga: junta mucha configuración y es difícil que entre en 30 minutos.
 

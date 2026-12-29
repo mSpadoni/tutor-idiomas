@@ -32,7 +32,8 @@ backend/
     │   └── db/migration/         crean las tablas, en orden
     │       ├── V1__event_publication.sql   avisos pendientes de entregar
     │       ├── V2__cards.sql               tablas de cards
-    │       └── V3__progress.sql            tabla del historial
+    │       ├── V3__progress.sql            tabla del historial
+    │       └── V4__hidden_cards.sql        marca las palabras ocultas. RF-42
     └── java/com/mateo/tutor/shared/
         ├── StudyDay          dice qué día es, contando desde las 6:00
         ├── ClockConfig       el reloj, que en los tests se puede fijar
@@ -54,15 +55,18 @@ cards/
 ├── domain/               LAS REGLAS: Java puro, sin Spring ni base
 │   ├── Card              nivel, espera, facilidad, próxima fecha y fallo
 │   ├── Level             nueva, vista 1 a 5, aprendida
-│   ├── ReviewSchedule    qué hace cada botón, también con atraso.
-│   │                     RF-16, 17, 20, 22, 23, 26, 35, 37, 39, 40
-│   └── SessionQueue      orden, repeticiones y contador. RF-5, 6, 9, 19
+│   ├── ReviewSchedule    qué le hace cada botón a la tarjeta.
+│   │                     RF-16, 20, 22, 26, 35, 37, 39, 40
+│   ├── IntervalCalculator  cuántos días de espera, también con atraso. RF-17, 23, 26
+│   ├── SessionQueue      qué falta, repeticiones y contador. RF-9, 19, 22, 42
+│   └── CardMixer         ordena las tarjetas y reparte las nuevas. RF-5, 6
 ├── application/          LOS PASOS de cada acción
 │   ├── GetDeckUseCase          datos de la pantalla inicial. RF-12
 │   ├── OpenSessionUseCase      empieza o retoma. RF-4, 13, 14, 36
 │   ├── AnswerCardUseCase       procesa una respuesta. RF-15, 27, 30, 36
 │   ├── ChangeNewLimitUseCase   cambia las nuevas por día. RF-7, 8
-│   ├── ImportCardsUseCase      carga las tarjetas. RF-1, 2
+│   ├── ImportCardsUseCase      deja el mazo igual que la lista. RF-1, 2, 41 a 43, 47
+│   ├── CardListValidator       busca los errores de la lista. RF-49
 │   └── port/                   lo que necesita de afuera (interfaces)
 ├── adapter/              LA CONEXIÓN con el exterior
 │   ├── in/web/           recibe los pedidos de React; documentado en Swagger
@@ -94,13 +98,13 @@ components/
 ├── AnswerButtons     Otra vez · Bien · Ya la sé. RF-11, 28, 35
 ├── SessionCounter    azul, rojo y verde, con su texto. RF-9
 ├── NewLimitForm      nuevas por día. RF-7, 34
-└── ErrorNotice       aviso y "Reintentar". RF-31, 33
+└── ErrorNotice       error y "Reintentar". RF-31, 33
 services/
 └── reviewApi         los fetch al servidor y sus tipos
 ```
 
 ## Datos
-- **`word_card`:** puesto, palabra, IPA, significado, frase, traducción y diccionario consultado.
+- **`word_card`:** puesto, palabra, IPA, significado, frase, traducción, diccionario consultado y si está oculta (`hidden`).
 - **`card_progress`:** nivel, espera, facilidad, próxima fecha, fallo sin recuperar y día en que se vio por primera vez. Si una tarjeta no tiene fila, es nueva.
 - **`review_session`:** el día en que empezó, si terminó, su versión y la última respuesta recibida.
 - **`session_card`:** el orden de las tarjetas, cuáles fallaste y cuáles terminaste.
@@ -161,15 +165,61 @@ fallar(cola): sacar la primera e insertarla en min(5, tamaño)
 sesión  = { id, version, finished, group, card, counter, reviewedCount, nextReviewOn }
 card    = { id, word, ipa, meaning, exampleEn, exampleEs, canMarkKnown }
 counter = { newCards, failed, toReview }
-group   = NEW, FAILED o REVIEW
+group   = NEW, FAILED o REVIEW```
+
+## Cambios en la lista del mazo
+
+### Al arrancar
+```
+CardFileLoader (solo lee y traduce)
+  si el archivo está  -> importCards(lista)
+  si falta            -> importSampleIfDeckIsEmpty(muestra)      RF-47
+  si no se puede leer -> error con la ruta y la causa            RF-49
+
+importCards(lista)                          todo en una transacción
+  si CardListValidator encuentra errores -> falla, sin tocar la base
+  reservar la configuración, como al abrir una sesión
+  ocultadas = replaceDeck(lista): agrega, corrige, vuelve a mostrar y oculta las que faltan
+  cola = la de la última sesión, sin las ocultadas
+  si la cola cambió -> guardar la sesión, con la versión siguiente
+
+importSampleIfDeckIsEmpty(muestra)
+  si hay alguna tarjeta guardada -> no hace nada
+  si no -> importCards(muestra)
+```
+- **Lista vacía:** es una regla más de `CardListValidator`. Un archivo sin contenido, mal escrito o con una tarjeta `null` lo rechaza `CardFileLoader`, con un mensaje en español. RF-49
+- **Reserva:** el servidor puede recibir pedidos mientras carga la lista. Con ella, abrir una sesión en ese momento espera. RF-42
+- **Repositorio:** `CardRepository` cambia `saveContents` por `replaceDeck`, que devuelve los ids de las que ocultó en esa carga, y suma `isDeckEmpty`.
+- **Una tarea por clase:** `CardFileLoader` lee, `CardListValidator` busca errores, `JpaCardRepository` guarda y `SessionQueue` saca tarjetas de la cola. `ImportCardsUseCase` solo los llama en orden.
+
+### Qué pasa con lo que ya existía
+- **Consultas:** `findDue`, `findNew` y `findNextReviewDate` ignoran las ocultas. `countFirstSeenOn` las sigue contando, porque esas respuestas gastaron el límite de hoy. RF-42
+- **Progreso:** ocultar cambia solo `hidden`. Al volver la palabra, `card_progress` está como quedó. RF-43
+- **Sesión abierta:** `SessionQueue.withoutCards(ids)` saca las que faltaban. Las que esperaban volver por un fallo pasan a terminadas, porque ya se respondieron y siguen contando como repasadas. Las terminadas no cambian. Si no queda ninguna, la sesión termina. RF-42
+- **Pantalla de repaso abierta:** al sacar tarjetas, sube la versión de la sesión. Una respuesta con la versión vieja recibe el 409 de siempre y la pantalla se actualiza. `AnswerCardUseCase`, la API y las pantallas no cambian. RF-42
+
+### Archivos
+```
+NUEVO                  db/migration/V4__hidden_cards.sql   agrega word_card.hidden, en falso
+CAMBIAN en cards/
+├── domain/            SessionQueue          suma withoutCards
+├── application/       ImportCardsUseCase    deja el mazo igual que la lista
+│                      CardListValidator     rechaza también una lista vacía
+│                      port/CardRepository   replaceDeck e isDeckEmpty
+└── adapter/
+    ├── in/file/           CardFileLoader    distingue si el archivo falta o no se puede leer
+    └── out/persistence/   WordCardEntity    la columna hidden
+                           JpaCardRepository agrega, corrige, oculta y vuelve a mostrar
+                           WordCardJpa       pendientes y nuevas, sin ocultas
+                           CardProgressJpa   próximo repaso, sin ocultas
 ```
 
 ## Contenido de las tarjetas
 ```
 content/cards.json  ──al iniciar──►  in/file  ──►  tabla word_card  ──►  la app
 ```
-- El archivo solo **carga** las tarjetas: la app siempre las lee de la base. RF-1, 2
-- Queda fuera de Git. Si no está, se cargan las 10 de muestra, para los tests y para quien clone el repo.
+- El archivo decide qué palabras están en el mazo, pero la app siempre las lee de la base. RF-1, 2, 41
+- Queda fuera de Git. Si no está y el mazo está vacío, se cargan las 10 de muestra, para los tests y para quien clone el repo. RF-47
 - Cada tarjeta tiene `rank`, `word`, `ipa`, `meaning`, `exampleEn`, `exampleEs` y `source`. Para corregir una frase, se cambia el archivo y se reinicia la app.
 - Las 250 frases son propias, y `source` dice en qué diccionario se comprobó la palabra. RF-3
 
@@ -191,6 +241,10 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - **Bases de errores en `shared` y un solo manejador**, en lugar de un manejador por módulo, porque todos harían lo mismo: elegir el código y copiar el mensaje. Cada módulo solo escribe sus errores. Tampoco se ponen todos los errores en `shared`: "sesión vieja" es de `cards`, y `shared` no conoce a los módulos.
 - **Los errores de programación no usan esas bases.** Un `CardReviewed` con datos imposibles lanza `IllegalArgumentException` y termina en un 500 con mensaje general: no lo causó el usuario, y el detalle queda solo en el registro del servidor.
 - **Un solo control de rango en `CardReviewed`**, en lugar de uno por dato. Es un método privado que recibe el campo, el valor, el mínimo y el máximo. No va en `shared`, porque por ahora lo usa una sola clase. El nivel, la espera y la facilidad aceptan el 0 solo antes de responder: toda tarjeta respondida queda por lo menos en vista 1.
+- **Una clase por tarea en las reglas:** `IntervalCalculator`, `CardMixer` y `CardListValidator` salen de `ReviewSchedule`, `SessionQueue` e `ImportCardsUseCase`, en lugar de dejar todo junto, porque cada una se lee y se prueba sola.
+- **Migración nueva, V4**, en lugar de cambiar V2, porque sirve aunque V2 ya se haya aplicado en alguna base, y nadie lo comprobó. Además, el grupo 1 queda como está. El costo es un archivo más.
+- **Columna `hidden`**, en lugar de borrar la fila, porque borrarla perdería el progreso, y el historial guarda el id de esa tarjeta.
+- **Un error en la lista lanza `IllegalArgumentException`**, en lugar de heredar de `shared/errors`, porque pasa al arrancar: no hay un pedido al que responder con un 400.
 
 ## Estrategia de tests
 - **Reglas, sin Spring ni base:** los casos límite de la spec, con la fecha fija. RF-5, 6, 9, 16, 17, 19, 20, 22, 23, 26, 35, 37, 39, 40
@@ -199,14 +253,22 @@ Es el primer código del proyecto. `progress` conoce a `cards` solo por el aviso
 - **Manejador de errores, con un controller de prueba:** cada base da su código y su mensaje, y un error de programación da 500 sin detalles.
 - **Límites entre módulos:** el test de Spring Modulith.
 - **Pantallas:** botones, contador, errores y reintento. RF-9 a 12, 15, 28, 31 a 33, 35
+- **Cambios del mazo, reglas sin Spring:** sacar de la cola la actual, una fallada, una terminada y la última. RF-42
+- **Cambios del mazo, pasos con repositorios en memoria:** corregir una palabra, corregir solo una frase, volver con su progreso, de la muestra a la lista, lista vacía o con un error que no cambia nada, y sesión abierta. RF-41 a 43, 47, 49
+- **Cambios del mazo, con PostgreSQL real:** V4, las consultas sin ocultas, el límite de hoy que sí las cuenta, la respuesta a una oculta (409 y sin historial), y un archivo que falta o que no se puede leer. RF-41 a 43, 47, 49
 - **Contenido, solo en esta PC:** 250 palabras, campos completos y ninguna frase igual a las del Anki. RF-1 a 3
 - **A mano:** flujo completo en 375 px y escritorio, con teclado, contraste y Lighthouse.
 - El acceso a datos de otro usuario no se prueba todavía: es la excepción aceptada en la spec.
 
 ## Cobertura
 - RF-1 a 3: importación, archivo de contenido y su test.
-- RF-4 a 9, 13 a 15, 36: `SessionQueue`, entrar al repaso y cambiar el límite.
+- RF-4 a 9, 13 a 15, 36: `SessionQueue`, `CardMixer`, entrar al repaso y cambiar el límite.
 - RF-10 a 12, 28, 31 a 33: pantallas y componentes.
-- RF-16, 17, 19, 20, 22, 23, 26, 27, 35, 37, 39, 40: `ReviewSchedule`, `SessionQueue` y responder.
+- RF-16, 17, 19, 20, 22, 23, 26, 27, 35, 37, 39, 40: `ReviewSchedule`, `IntervalCalculator`, `SessionQueue` y responder.
 - RF-29, 30: aviso, `progress` y `answerId`.
 - RF-34: validación en la pantalla, el servidor (`InvalidNewLimitException`) y la base.
+- RF-41: `ImportCardsUseCase` y `replaceDeck`.
+- RF-42: columna `hidden`, las tres consultas y `SessionQueue.withoutCards`.
+- RF-43: `replaceDeck`, que vuelve a mostrar la tarjeta sin tocar `card_progress`.
+- RF-47: `CardFileLoader` e `importSampleIfDeckIsEmpty`.
+- RF-49: `CardListValidator`, `CardFileLoader` y la transacción.

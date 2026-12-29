@@ -2,9 +2,9 @@
 Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que ya no aporte. Sin claves ni datos personales.
 
 ## Estado actual
-- Hay un proyecto base que arranca. T0.0 y T6.0 están aprobadas y marcadas en `tasks.md`. Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
+- Spec 001: grupos 0, 1, 2, 3, 4, 6 y 7 hechos. Siguen T8.0 (esconder las palabras que salen de la lista) y T5.0 (unir y probar todo). Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
 - Listo: `AGENTS.md`, `docs/constitution.md`, comandos, skills, agentes, AgentOps y MCP.
-- Spec 001 (`specs/001-repaso-tarjetas/`): es la activa. El 2026-12-28 se cambiaron las reglas de espera, nivel y atraso, y se volvió a aprobar. El plan, las tareas, la skill `fechas-y-repasos` y `AGENTS.md` ya tienen las reglas nuevas. El plan y las tareas están aprobados, con el grupo 7 (errores comunes). Siguen los grupos 7 y 4 en paralelo; después, 1, 2 y 3; el 5 va al final. La spec 002 (deshacer, audio, tabla de estado y los demás mazos) espera a que se implemente la 001: se dividió porque era demasiado para una sola.
+- Spec 001 (`specs/001-repaso-tarjetas/`): es la activa. La spec, el plan y las tareas están aprobados, también el cambio de la lista del mazo. La spec 002 (deshacer, audio, tabla de estado y los demás mazos) espera a que se implemente la 001: se dividió porque era demasiado para una sola.
 
 ## Decisiones (y por qué)
 - Monolito modular, sin microservicios: trabaja una sola persona. Si más adelante se separa algo, el primer candidato es `speech`.
@@ -32,9 +32,12 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 - Se trabaja por grupos de tareas relacionadas: el reviewer los revisa y el usuario los aprueba enteros, con un commit por tarea después. Así se revisa junto lo que va junto, y otro grupo puede avanzar en paralelo si no depende de él.
 - Errores base en `shared/errors/` (400, 404 y 409) y un solo manejador, `ApiErrorHandler`: con uno por módulo, todos repetirían el mismo código. Cada módulo define solo los suyos, que heredan de esas bases.
 - Tests en `src/test`, separados por módulo: es lo que esperan Maven y los editores.
+- Lista del mazo (2026-12-28): al arrancar, la palabra que ya no está en el archivo se esconde y conserva su progreso (T8.0). El aviso que se desvanece y la línea "Último cambio del mazo" van en la spec 003, para no hacer pantallas que se van a rediseñar. Lo ya definido está en `specs/003-rediseno-pantallas/borrador.md`, sin aprobar.
+- Orden acordado: spec 002 y después la 003, con el rediseño de todas las pantallas, más parecido a Anki.
+- Cada clase hace una sola cosa: lo pidió el usuario, para poder leerlas y cambiarlas fácil. Por eso `IntervalCalculator`, `CardMixer` y `CardListValidator` están separadas.
 
 ## Aprendizajes y errores a evitar
-- (vacío por ahora)
+- Antes de arrancar la app contra la base de `infra/`, mirar `flyway_schema_history`: la V3 llegó a la rama antes que la V2. Si la base tiene la V3 sin la V2, la app no arranca.
 
 ## Preguntas abiertas
 - (vacío por ahora)

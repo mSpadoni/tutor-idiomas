@@ -13,6 +13,7 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - HU-2: Como estudiante quiero que lo que fallé vuelva en la misma sesión para terminar habiendo acertado todo.
 - HU-3: Como estudiante quiero marcar una palabra que ya sé para que vuelva con menos frecuencia.
 - HU-4: Como estudiante quiero que las palabras que me cuestan o que dejo atrasar vuelvan más seguido.
+- HU-5: Como estudiante quiero que el mazo se actualice cuando corrijo la lista de palabras, sin perder mi progreso, para no estudiar palabras mal escritas.
 
 ## Definiciones
 - **Hoy**: el día en la zona horaria del usuario (Buenos Aires para el usuario de prueba). Empieza a las 6:00 y termina a las 5:59 siguientes. **Mañana** es el día que sigue a hoy.
@@ -25,6 +26,8 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - **Contador**: tres números, como en Anki, con las tarjetas que faltan hoy: **nuevas** en azul, **falladas** que tienen que volver en la sesión en rojo y **para repasar** en verde. Cada tarjeta se cuenta en un solo número.
 - **Fallo sin recuperar**: una tarjeta lo tiene desde que falla hasta que recibe un "Bien" en una sesión posterior. No vence.
 - **Días de atraso**: días que pasaron desde la fecha del próximo repaso hasta hoy.
+- **Lista del mazo**: las palabras y su contenido, escritos fuera de la app. La app la lee cada vez que arranca. La palabra identifica a la tarjeta: si cambia cómo está escrita, es otra tarjeta.
+- **Oculta**: tarjeta que estuvo en el mazo y cuya palabra ya no está en la lista.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -32,6 +35,13 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - RF-1: EL SISTEMA incluye un mazo con una tarjeta por cada una de las 250 palabras más frecuentes (puestos 1 a 250), gramaticales incluidas y sin repetidas.
 - RF-2: EL SISTEMA guarda en cada tarjeta la palabra, su pronunciación escrita (IPA), su significado en español, una única frase de ejemplo fija en inglés que usa la palabra y la traducción de esa frase. "In", "on" y "at" se enseñan con su significado de lugar, como estar dentro de una caja.
 - RF-3: EL SISTEMA usa solo frases propias, escritas para esta app o tomadas del contenido propio del lector de frases. No se copian del mazo original ni de diccionarios.
+
+### Cambios en la lista del mazo
+- RF-41: CUANDO la app arranca con una lista sin errores, EL SISTEMA deja en el mazo exactamente las palabras de la lista: agrega como nuevas las que nunca estuvieron y oculta las que ya no están. SI de una palabra cambia solo otro dato, como la frase o el significado, ENTONCES lo actualiza y la tarjeta conserva su progreso.
+- RF-42: MIENTRAS una tarjeta está oculta, EL SISTEMA no la muestra ni la cuenta en el contador, en las pendientes, en las nuevas por ver ni en la fecha del próximo repaso, y la saca de la sesión abierta si le faltaba responderla o volver a mostrarla por un fallo. Conserva su progreso y todo su historial.
+- RF-43: CUANDO la palabra de una tarjeta oculta vuelve a la lista, EL SISTEMA la muestra otra vez con el nivel, la espera, la facilidad, el fallo sin recuperar y la fecha del próximo repaso que tenía.
+- RF-47: SI la lista falta cuando la app arranca, ENTONCES EL SISTEMA conserva el mazo como estaba. Solo si el mazo está vacío carga las 10 tarjetas de muestra.
+- RF-49: SI la lista está, pero vacía o con errores, ENTONCES EL SISTEMA no arranca, dice en el mensaje de arranque qué hay que corregir y en qué tarjeta, si es de una, y no cambia nada del mazo ni del progreso. Tampoco carga las tarjetas de muestra. Es un error que la lista no se pueda leer, que a una tarjeta le falte su puesto o un dato de RF-2, o que se repita una palabra o un puesto. No lo es que tenga más o menos de 250 palabras.
 
 ### Sesión
 - RF-4: CUANDO el usuario abre el repaso, EL SISTEMA arma la sesión con todas las pendientes y con nuevas hasta completar el límite diario.
@@ -109,6 +119,18 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Se baja el límite a un número menor que las nuevas ya vistas hoy: no aparecen más nuevas hasta mañana.
 - La app está abierta en dos lugares y se responde la misma tarjeta en ambos: cuenta la primera respuesta, y el segundo lugar se actualiza.
 - Se terminaron las nuevas: la sesión tiene solo pendientes.
+- Se corrige "hause" por "house" en la lista y se reinicia la app: "hause" queda oculta con su progreso y "house" aparece como nueva, sin nada del progreso de "hause".
+- Se saca una palabra sin querer y se vuelve a poner: sigue donde estaba. Si su fecha ya pasó, está pendiente y se le aplica el atraso como a cualquier otra. Si nunca se había respondido, sigue siendo nueva.
+- La app arranca primero con las 10 tarjetas de muestra y después con la lista de 250: el mazo queda con las 250. Las de muestra que están en la lista conservan su progreso y las demás se ocultan.
+- Se corrige solo la frase de una palabra en vista 3: sigue en vista 3, con la frase nueva.
+- La lista está vacía, o a "house" le falta la traducción: la app no arranca y el mensaje dice qué corregir. Al corregirla y arrancar de nuevo, el mazo se actualiza y el progreso está intacto.
+- La lista tiene varios cambios bien hechos y una sola tarjeta con un error: no se aplica ninguno hasta corregirla.
+- La lista está vacía y el mazo también: la app no arranca. Las 10 de muestra son solo para cuando la lista falta.
+- La pantalla estaba abierta y la app no arrancó por un error en la lista: al cargar el mazo se ve el error de RF-33. El detalle de qué corregir está solo en el mensaje de arranque.
+- Sale una palabra que faltaba responder en la sesión abierta: deja la sesión y el contador baja. Si era la que estaba a la vista, la sesión sigue con la próxima. Si era la única que faltaba, la sesión termina.
+- Sale una palabra que ya se respondió hoy: esa respuesta sigue contando en el historial, en el límite de nuevas de hoy y en la cantidad de repasadas.
+- Entra una palabra cuando ya hay una sesión armada: puede aparecer desde la sesión siguiente, según el orden y el límite de siempre, o antes si se sube el límite (RF-8).
+- La pantalla de repaso quedó abierta con una palabra que salió del mazo y se la responde: la respuesta no se registra y la pantalla se actualiza.
 
 ## Fuera de alcance
 - Deshacer, audio, tabla de estado, los demás mazos y el límite de repasos: spec 002. Con 250 tarjetas nunca se llega a 999 repasos.
@@ -116,7 +138,10 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Calendario de repasos y racha. El historial se guarda desde ahora (RF-29).
 - Funciones de IA e informar errores de una tarjeta desde la app: por ahora, el usuario los avisa al agente.
 - Mostrar el nivel de la palabra con su color: va en el lector de frases.
-- Crear, editar, borrar, buscar, suspender o posponer tarjetas.
+- Crear, editar, borrar, buscar, suspender o posponer tarjetas desde la app. La lista del mazo se corrige fuera de ella.
+- Pasar el progreso de una palabra mal escrita a la corregida, y actualizar el mazo sin reiniciar la app.
+- Avisar en la pantalla qué palabras entraron o salieron del mazo: spec 003, con el rediseño de las pantallas. Eran RF-44, 45, 46, 48 y 50; esos números no se reutilizan.
+- Notificaciones: se ven cuando haya usuarios.
 - Una frase por cada significado común de la palabra, imágenes, tarjetas del español al inglés y uso sin conexión.
 
 ## Criterios de finalización
@@ -124,6 +149,8 @@ El usuario estudia vocabulario en inglés con Anki y quiere hacerlo en su propia
 - Las 250 tarjetas tienen todos los campos de RF-2 completos, y ninguna frase coincide con la del mazo original.
 - El significado y la pronunciación se comprobaron en diccionarios reconocidos, y quedó anotado cuál se usó. La revisión de las frases por el usuario no bloquea la entrega.
 - Demo en 375 px y en escritorio: repasar, fallar dos veces, usar "Ya la sé", salir y volver, y terminar la sesión.
+- Demo del cambio de lista: corregir una palabra, reiniciar la app y comprobar que la vieja no aparece, que la nueva entra como nueva y que el mazo tiene exactamente las palabras de la lista.
+- Demo de la lista con errores: borrar un dato de una tarjeta, ver que la app no arranca y dice cuál es, corregirlo y comprobar que el progreso sigue igual.
 
 ## Dudas abiertas
 - Ninguna.
