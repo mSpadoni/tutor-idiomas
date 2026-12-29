@@ -2,7 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que ya no aporte. Sin claves ni datos personales.
 
 ## Estado actual
-- Spec 001: grupos 0, 1, 2, 3, 4, 6 y 7 hechos. Siguen T8.0 (esconder las palabras que salen de la lista) y T5.0 (unir y probar todo). Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
+- Spec 001: grupos 0, 1, 2, 3, 4, 6, 7 y 8 hechos. Sigue T5.0 (unir y probar todo). Rama de trabajo: `spec-001-esperas-anki`, que sale de `spec-001-repaso-tarjetas`.
 - Listo: `AGENTS.md`, `docs/constitution.md`, comandos, skills, agentes, AgentOps y MCP.
 - Spec 001 (`specs/001-repaso-tarjetas/`): es la activa. La spec, el plan y las tareas están aprobados, también el cambio de la lista del mazo. La spec 002 (deshacer, audio, tabla de estado y los demás mazos) espera a que se implemente la 001: se dividió porque era demasiado para una sola.
 
@@ -33,6 +33,7 @@ Memoria del proyecto entre sesiones. Máximo 50 líneas: resumí o borrá lo que
 - Errores base en `shared/errors/` (400, 404 y 409) y un solo manejador, `ApiErrorHandler`: con uno por módulo, todos repetirían el mismo código. Cada módulo define solo los suyos, que heredan de esas bases.
 - Tests en `src/test`, separados por módulo: es lo que esperan Maven y los editores.
 - Lista del mazo (2026-12-28): al arrancar, la palabra que ya no está en el archivo se esconde y conserva su progreso (T8.0). El aviso que se desvanece y la línea "Último cambio del mazo" van en la spec 003, para no hacer pantallas que se van a rediseñar. Lo ya definido está en `specs/003-rediseno-pantallas/borrador.md`, sin aprobar.
+- Idea del usuario para una spec futura (sin aprobar): editar las tarjetas desde la app, con la base como dueña del contenido y el archivo solo para la primera carga. Borrar una tarjeta seguiría siendo esconderla.
 - Orden acordado: spec 002 y después la 003, con el rediseño de todas las pantallas, más parecido a Anki.
 - Cada clase hace una sola cosa: lo pidió el usuario, para poder leerlas y cambiarlas fácil. Por eso `IntervalCalculator`, `CardMixer` y `CardListValidator` están separadas.
 
