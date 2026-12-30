@@ -106,5 +106,17 @@ FadingNotice
 
 ## Falta decidir al escribir la spec 003
 - Todo el rediseño de las pantallas.
+- Atajos de teclado: espacio, 1 y 2. El usuario los pidió para esta spec el 2026-12-29, pero no dijo qué hace cada uno. Propuesta: espacio da vuelta la tarjeta; con la respuesta a la vista, 1 es "Otra vez" y 2 es "Bien". Falta decidir también si espacio responde "Bien" con la tarjeta dada vuelta, y si "Ya la sé" lleva un atajo.
+- Audio. El 2026-12-30 el usuario lo pasó a esta spec; ese mismo día decidió que vaya entero acá, también la parte del servidor. La 002 deja solo la pronunciación escrita de cada significado. Acá van:
+  - Elegir la voz y generar los audios de las palabras y las frases. Opciones: generada y guardada (propuesta), la del navegador o grabaciones. Falta averiguar cuánto cuesta. Acento propuesto: estadounidense, como la pronunciación escrita.
+  - El botón para escuchar la palabra y el de cada frase. El audio arranca solo y se puede apagar: lo pidió el usuario.
+  - Si la palabra suena distinto según el significado, como "live", se pueden escuchar los dos audios. Falta decidir cuál arranca solo.
+  - La entrega desde el servidor. Lo que se había definido en la 002: el audio de cada palabra y el de cada frase por separado; uno por cada pronunciación distinta; al corregir un texto se deja de entregar el audio viejo; y si uno falta o no se puede leer, se informa solo ese. Los audios no se publican en el repositorio.
+  - Ideas de plan, sin aprobar: el nombre del archivo es una huella (SHA-256) del texto y la pronunciación, así al corregir una frase el viejo deja de usarse solo. Falta decidir si va en `cards` o en el módulo `speech`; un módulo nuevo se pregunta antes.
+  - Qué se ve cuando falta un audio. La tarjeta se tiene que poder responder igual.
+- Cómo se muestra lo que la 002 deja solo en el servidor: submazos, los dos límites (nuevas y repasos, separados), deshacer, suspender, posponer, la lista de suspendidas y una frase por significado. Tres puntos a cuidar:
+  - Con pendientes fuera del límite de repasos, la pantalla actual dice "Estás al día". Hay que mostrar cuántas quedaron afuera.
+  - Al terminar un mazo con falladas en otro, hay que avisar en cuál: la sesión no termina con falladas sin acertar. Hoy, si la fallada quedó en un submazo, la pantalla igual dice "Terminaste el repaso" o "Estás al día". La 002 lo dejó como límite temporal y se corrige acá.
+  - Los repasos que quedaron sin responder en el mazo principal pasan al día siguiente, y las falladas de cualquier mazo pasan al principal, en rojo. Las nuevas no se acumulan: cada día se ven las del límite.
 - Desde dónde se cuentan los cambios. La spec 001 no guarda qué cambió en cada arranque, así que "la primera carga" del requisito C ya no se puede reconstruir. Recomendación: contar desde el primer arranque con la 003 instalada, sin avisar lo anterior.
 - Si el aviso sigue saliendo solo en la pantalla del mazo cuando existan los siete mazos de la spec 002, y si dice de qué mazo es cada palabra.
