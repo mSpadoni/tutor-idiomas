@@ -47,6 +47,13 @@ Si pedís cambios, agregá también una línea `MOTIVO:` con el problema
 principal: caso límite, requisito sin cubrir, tests, seguridad,
 arquitectura, interfaz o spec poco clara.
 
+Antes de la última línea, agregá **Explicación para el usuario**, solo
+con los problemas o dudas. Escribila como pide "Cómo explicarle al
+usuario", de la skill sdd: el coordinador se la muestra tal cual. Por
+cada uno, contá qué pasa, por qué y qué le pasaría a él usando la app.
+No cuentes lo que anda bien. Si no hay problemas, poné solo "Está todo
+bien". Si algo no lo pudiste probar, decilo: cuenta como duda.
+
 En cualquier respuesta, la última línea es
 `REGISTRO: spec 001 · grupo 1`, con el número de spec y el trabajo que te
 indiquen. Si no te los dicen, deducilos.

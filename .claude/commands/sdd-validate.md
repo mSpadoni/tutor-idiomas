@@ -8,4 +8,4 @@ Los RF que no se puedan testear, verificalos usando la aplicación. Si no podés
 
 Si algún RF no está cubierto o falla, decilo claramente. NO arregles nada todavía.
 
-Después comprobá la verificación de AGENTS.md, los casos límite y los criterios de finalización, y dame un veredicto: ¿la spec está cumplida? Pasa a "Estado: implementada" solo si te lo apruebo.
+Después comprobá la verificación de AGENTS.md, los casos límite y los criterios de finalización, y dame un veredicto: ¿la spec está cumplida? Explicámelo como pide "Cómo explicarle al usuario", de la skill sdd. Pasa a "Estado: implementada" solo si te lo apruebo.

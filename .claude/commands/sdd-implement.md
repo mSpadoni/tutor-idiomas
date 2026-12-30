@@ -18,6 +18,6 @@ Si es un grupo, hacé sus tareas en orden, y con cada una seguí todos los pasos
 3. Ejecutá la verificación de AGENTS.md y mostrame el resultado.
 4. Marcá la tarea como hecha en tasks.md, sin tocar las demás, e indicá qué RF cubre.
 5. Decime qué habría que anotar en MEMORY.md. Escribilo vos solo si no hay otros agentes trabajando.
-6. Explicame en pocas líneas qué hiciste y por qué.
+6. Explicame en detalle qué hiciste, cómo funciona y por qué, como pide "Cómo explicarle al usuario", de la skill sdd.
 
 Al terminar el grupo, o la tarea si pedí una sola, PARATE. No empieces otro grupo ni hagas commit hasta que yo lo apruebe; después, un commit por tarea. Si la spec o el plan no alcanzan, preguntame: no improvises.

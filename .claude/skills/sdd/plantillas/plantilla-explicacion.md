@@ -1,8 +1,9 @@
 # En simple — Spec NNN: <Nombre>
 
 <Cómo escribirla (no copiar esta parte):
+- Seguí "Cómo explicarle al usuario", de la skill sdd: coloquial, detallada y con ejemplos.
 - Como si se lo contaras en persona a alguien que programa, pero no conoce estas tecnologías.
-- Máximo 300 palabras por parte. Frases cortas y completas. Sin analogías.
+- Sin máximo de palabras. Frases cortas y completas. Sin analogías.
 - Sin números de RF ni pseudocódigo. Nombrá un archivo solo si hace falta para entender.
 - Cada término técnico se explica la primera vez, en la misma frase.
 - No escondas lo malo: riesgos, dudas y lo que cambiaste respecto de lo que pidió el usuario.
@@ -21,7 +22,7 @@
 **Conviene que leas vos:** <una o dos secciones de plan.md, y por qué.>
 
 ## Las tareas
-<En qué orden se construye y qué se puede ver o probar al terminar cada una. Una o dos frases por tarea.>
+<En qué orden se construye. Por cada tarea: qué se hace, para qué sirve y qué se puede ver o probar al terminarla.>
 
 **A la vez:** <qué se puede hacer en paralelo.>
 **La más difícil:** <cuál y por qué.>

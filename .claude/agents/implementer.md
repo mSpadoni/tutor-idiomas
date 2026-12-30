@@ -44,7 +44,16 @@ No toques código.
    worktree, también la rama.
 3. Comando de tests que ejecutaste y su resultado.
 4. Decisiones que el plan no cubría.
-5. Explicación de cada tarea para el modo tutor.
+5. **Explicación para el usuario**, tarea por tarea. Escribila como
+   pide "Cómo explicarle al usuario", de la skill sdd: el coordinador
+   se la muestra tal cual. Incluí:
+   - Qué hace ahora la app que antes no hacía, con un ejemplo.
+   - El recorrido de los datos, paso a paso.
+   - Qué hace cada archivo importante.
+   - Cada anotación o concepto nuevo.
+   - Por qué se hizo así y qué alternativa había.
+   - Cómo lo puede probar él.
+   Con correcciones: qué estaba mal, por qué pasaba y cómo quedó.
 
 La última línea es siempre `REGISTRO: spec 001 · grupo 1`, con el número
 de spec y el trabajo que te indiquen. Si no te los dicen, deducilos.
