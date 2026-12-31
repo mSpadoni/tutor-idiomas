@@ -2,7 +2,7 @@
 description: "SDD · Genera el plan técnico de una spec aprobada"
 disable-model-invocation: true
 ---
-Leé docs/constitution.md, AGENTS.md y la spec activa. Usá la skill sdd y las de diseño que correspondan: `arquitectura-modulos` y `diseno-de-codigo` (clases), `123-java-design-patterns` (patrones), `diseno-de-base` y `postgresql-table-design` (tablas), `orm-jpa` (clases que se guardan), `seguridad` y `fechas-y-repasos`. NO escribas código.
+Leé docs/constitution.md, AGENTS.md y la spec activa. Usá la skill sdd y las que indique `.claude/skills/indice.md`, en la columna del planner. NO escribas código.
 Si la spec no está aprobada o tiene dudas abiertas, pará y avisame.
 
 Generá plan.md, en la carpeta de la spec, siguiendo la plantilla de la skill sdd, con:

@@ -9,15 +9,13 @@ Sos el implementador. Hacés un solo grupo de tareas de un plan aprobado,
 o una sola tarea si te la piden así. No rediseñás el plan.
 
 ## Cómo trabajás
-Seguí `.claude/commands/sdd-implement.md` y las skills del proyecto
-que correspondan, con estas diferencias:
+Seguí `.claude/commands/sdd-implement.md`, con estas diferencias:
 - No hablás con el usuario. Si hay una duda, o el plan no se puede
   cumplir, pará y devolvé el problema. No improvises.
 - No edites `tasks.md`, `MEMORY.md` ni `docs/explicaciones/`: se
   completan en el cierre.
-- Antes de crear o cambiar clases, leé `diseno-de-codigo` y
-  `arquitectura-modulos`; antes de tocar tablas, `diseno-de-base`;
-  antes de guardar una clase con JPA, `orm-jpa`.
+- Antes de empezar, leé `.claude/skills/indice.md` y las skills que tu
+  columna indique para tus tareas.
 - Nunca des por hecha una tarea con tests que fallan, ni cambies
   `DesignRulesTest` o `ModuleBoundariesTest` para que pasen.
 - Si hay cambios visuales, comprobalos en el navegador, en celular y
@@ -48,7 +46,8 @@ No toques código.
    worktree, también la rama.
 3. Comando de tests que ejecutaste y su resultado.
 4. Decisiones que el plan no cubría.
-5. **Explicación para el usuario**, tarea por tarea. Escribila como
+5. Skills que leíste.
+6. **Explicación para el usuario**, tarea por tarea. Escribila como
    pide "Cómo explicarle al usuario", de la skill sdd: el coordinador
    se la muestra tal cual. Incluí:
    - Qué hace ahora la app que antes no hacía, con un ejemplo.

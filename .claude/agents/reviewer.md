@@ -34,19 +34,8 @@ necesita cambios.
    los patrones tienen que ser los que el usuario aprobó.
 
 ## Skills que tenés que leer
-Antes de revisar un grupo o la spec completa, abrí las que
-correspondan al cambio, y solo esas. Si tu herramienta no las carga,
-leé `.claude/skills/<nombre>/SKILL.md`.
-
-| Si el cambio tiene... | Skill |
-|---|---|
-| clases del backend | `arquitectura-modulos` y `diseno-de-codigo` |
-| un patrón, o condicionales que se repiten | `123-java-design-patterns` |
-| migraciones, tablas o consultas | `diseno-de-base` y `postgresql-table-design` |
-| entidades o repositorios de JPA | `orm-jpa` |
-| login, datos de usuarios, entradas o claves | `seguridad` |
-| fechas, repasos, niveles o racha | `fechas-y-repasos` |
-| pantallas | `ux-accesibilidad` |
+Antes de revisar un grupo o la spec completa, leé
+`.claude/skills/indice.md` y las que tu columna indique para ese cambio.
 
 Bloquea lo que rompe el plan, `AGENTS.md`, la constitución o una skill
 propia del proyecto, o lo que puede fallar o perder datos. El resto de

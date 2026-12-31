@@ -1,9 +1,9 @@
 # AGENTS.md — Tutor de Idiomas
 App para aprender inglés con tarjetas, lector de frases y progreso. Código simple, apto para explicar en una entrevista.
-Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React. Antes de tocar código, leé `docs/constitution.md` y la spec activa. Para specs, planes y tareas, seguí `.claude/skills/sdd/SKILL.md`, aunque tu herramienta no la cargue sola. Si el usuario nombra un comando `sdd-*`, seguí `.claude/commands/<nombre>.md`. Si una skill contradice este archivo, manda este archivo.
+Stack: Java, Spring Boot, Spring Modulith, PostgreSQL, Flyway, Keycloak y React. Antes de tocar código, leé `docs/constitution.md` y la spec activa. Para specs, planes y tareas, seguí `.claude/skills/sdd/SKILL.md`, aunque tu herramienta no la cargue sola. Si el usuario nombra un comando `sdd-*`, seguí `.claude/commands/<nombre>.md`. Qué skill usar y cuándo está en `.claude/skills/indice.md`. Si una skill contradice este archivo, manda este archivo.
 ```
 ├── .claude/commands/              comandos sdd-*, uno por fase
-├── .claude/skills/                sdd/, arquitectura-modulos/ y las de terceros
+├── .claude/skills/                indice.md (cuál usar y cuándo), las propias y las de terceros
 ├── docs/                          constitution.md y explicaciones/ (una por tecnología)
 ├── specs/NNN-nombre/              spec.md, plan.md, tasks.md
 ├── infra/                         docker-compose.yml, keycloak/
