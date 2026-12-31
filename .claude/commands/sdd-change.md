@@ -18,6 +18,6 @@ Paso 2: el plan y las tareas
 1. Actualizá plan.md solo en lo que cambia.
 2. Agregá las tareas nuevas en tasks.md, sin marcar y en un grupo con el número siguiente. No borres ni desmarques las terminadas: si hay que corregir algo ya hecho, es una tarea nueva.
 3. Si el cambio anula una tarea pendiente, tachala y explicá por qué.
-4. Actualizá explicacion.md.
+4. Actualizá explicacion.md y, si cambió el diseño, diagramas.html.
 
 Explicame el cambio en simple, mostrame el diff y esperá mi aprobación. El siguiente paso es /sdd-implement.

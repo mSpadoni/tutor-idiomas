@@ -28,6 +28,7 @@ Están en `.claude/skills/sdd/plantillas/`. Para crear un archivo, copiá su pla
 - `specs/NNN-nombre/plan.md`: `plantilla-plan.md`
 - `specs/NNN-nombre/tasks.md`: `plantilla-tasks.md`
 - `specs/NNN-nombre/explicacion.md`: `plantilla-explicacion.md`
+- `specs/NNN-nombre/diagramas.html`: `plantilla-diagramas.html`
 
 ## Reglas
 - Se aprueban la spec (al terminar `sdd-clarify`), el plan y las tareas. Sin esa aprobación explícita del usuario, no se pasa a la fase siguiente.
@@ -39,7 +40,7 @@ Están en `.claude/skills/sdd/plantillas/`. Para crear un archivo, copiá su pla
 - Un cambio va primero en la spec, después en el plan y las tareas, y por último en el código.
 - Si un documento contradice a `docs/constitution.md`, manda la constitución. Avisá el conflicto.
 - Los comandos de tests y lint, la estructura y las convenciones están en `AGENTS.md`. No los supongas.
-- `explicacion.md` cuenta la spec, el plan y las tareas en simple, para que el usuario apruebe sin leer todo. No manda: si contradice a los otros, valen los otros. Se actualiza cada vez que uno cambia.
+- `explicacion.md` cuenta la spec, el plan y las tareas en simple, para que el usuario apruebe sin leer todo. No manda: si contradice a los otros, valen los otros. Se actualiza cada vez que uno cambia, igual que `diagramas.html`.
 - Al terminar cada fase, actualizá `MEMORY.md`.
 
 ## Cómo explicarle al usuario
@@ -47,6 +48,7 @@ Vale para todos los agentes y todas las fases. El usuario aprueba leyendo la exp
 
 - **Tono:** coloquial, de vos, como se lo contarías a un compañero en una charla. Nada de tono de informe. Sin analogías.
 - **Detalle:** contá qué se hizo, para qué sirve, cómo funciona paso a paso y por qué se eligió así. No hay máximo de palabras: que sea larga está bien si se entiende; repetir o rellenar, no.
+- **Lo mismo que el archivo:** todo lo que se decide en la spec, el plan o las tareas tiene que estar en la explicación, dicho en simple. Cambia cómo se cuenta, no lo que dice. Se saltean solo los códigos y la lista de cobertura.
 - **Ejemplo:** siempre uno concreto de la app, con datos reales: "tocás Bien en house y…".
 - **Términos técnicos:** explicalos en la misma frase, la primera vez que aparecen. Compará con Node.js, Express, React o MongoDB cuando ayude.
 - **Sin códigos sueltos:** no escribas "RF-9" o "T1.2" sin decir qué es.

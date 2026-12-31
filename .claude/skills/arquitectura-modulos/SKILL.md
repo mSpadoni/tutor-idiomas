@@ -31,7 +31,7 @@ cards/
 ```
 - **Dependencias:** `adapter` → `application` → `domain`. Nunca al revés.
 - **`domain`:** las reglas. Java puro: sin Spring, sin JPA y sin leer el reloj.
-- **`application`:** un caso de uso por acción. Busca los datos, llama al dominio, guarda y publica el evento. Abre la transacción.
+- **`application`:** un caso de uso por acción. Si solo devuelve lo que da un repositorio, va junto con la acción relacionada: leer un ajuste y cambiarlo son una sola clase. Busca los datos, llama al dominio, guarda y publica el evento. Abre la transacción.
 - **`port`:** interfaces de lo que el caso de uso necesita de afuera.
 - **`adapter`:** lo que toca tecnología. El controller traduce HTTP; el repositorio traduce entre `Card` y `CardEntity`.
 - **Tests:** el dominio, sin Spring; el caso de uso, con un repositorio en memoria; los adaptadores, con Testcontainers.

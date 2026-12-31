@@ -11,5 +11,8 @@
 # Contenido de las tarjetas: no se publica (spec 001)
 /content/
 
+# Copias de seguridad (infra/backup.ps1): tienen el progreso del usuario
+backups/
+
 # Archivos que genera Maven
 target/

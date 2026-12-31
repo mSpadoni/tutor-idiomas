@@ -1,0 +1,100 @@
+<!doctype html>
+<!--
+Cómo completarla (borrá este comentario en la copia):
+- Son dibujos para entender el diseño, no para documentar todo. Elegí solo los que aporten:
+  1. Recorrido: siempre. Qué pasa por dentro en la acción principal. sequenceDiagram
+  2. Clases: si hay clases nuevas o un patrón. classDiagram
+  3. Tablas: si cambia la base. Las nuevas y las que se unen con ellas. erDiagram
+  4. Partes del sistema: si participa más de un módulo o un servicio externo. flowchart LR
+  5. Estados: si algo pasa por etapas, como una tarjeta. stateDiagram-v2
+- Hasta 8 cajas por dibujo. Si no entra, hacé dos: uno general y otro del detalle.
+- Solo lo que está en plan.md, con los mismos nombres de clases y tablas. Lo demás, en español.
+- En clases, solo los datos y métodos que ayudan a entender. Marcá lo nuevo con <<nuevo>> y las interfaces con <<interface>>.
+- En tablas, indicá PK y FK, y la cantidad de cada lado de la relación.
+- Los textos con paréntesis u otros signos van entre comillas. En el HTML, < se escribe &lt; y > se escribe &gt;.
+- Debajo de cada dibujo: cómo se lee, en qué fijarse y qué decisión de diseño se ve ahí, con su motivo.
+  Escribilo como pide "Cómo explicarle al usuario", de la skill sdd.
+- Los dibujos los arma Mermaid, que se baja de internet al abrir la página.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas — Spec NNN: Nombre</title>
+<style>
+  body { max-width: 1100px; margin: 0 auto; padding: 24px; font: 17px/1.6 system-ui, sans-serif; color: #1d2733; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 22px; margin-top: 48px; }
+  .mermaid { margin: 16px 0; padding: 16px; border: 1px solid #cfd8e3; border-radius: 8px; text-align: center; }
+  .mermaid:not([data-processed]) { white-space: pre; text-align: left; overflow: auto; }
+  .aviso { padding: 12px 16px; background: #fff3cd; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Diagramas — Spec NNN: Nombre</h1>
+<p>Cómo está pensada por dentro. El detalle está en plan.md.</p>
+<p class="aviso" id="aviso" hidden>No se pudieron dibujar los diagramas. Revisá la conexión a internet y recargá la página.</p>
+
+<h2>1. Qué pasa cuando [acción principal]</h2>
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Vos
+  participant C as Controller
+  participant S as Caso de uso
+  participant D as Dominio
+  participant B as Base
+  U->>C: Tocás Bien en house
+  C->>S: responder(house, BIEN)
+  S->>B: Busca la tarjeta
+  B-->>S: house, espera 3 días
+  S->>D: Aplicar la regla
+  D-->>S: Nueva espera, 8 días
+  S->>B: Guarda
+  S-->>C: La tarjeta que sigue
+  C-->>U: Ves la que sigue
+</pre>
+<p><b>Cómo se lee:</b> [de arriba hacia abajo; cada flecha es un pedido y la punteada, su respuesta].</p>
+<p><b>Decisión de diseño:</b> [qué se eligió, por qué y qué se pierde].</p>
+
+<h2>2. Las clases</h2>
+<pre class="mermaid">
+classDiagram
+  class IntervalVariation {
+    &lt;&lt;interface&gt;&gt;
+    vary(espera) dias
+  }
+  ReviewSchedule --> IntervalVariation : le pide los días
+  IntervalVariation &lt;|.. EvenLoadVariation
+</pre>
+<p><b>Cómo se lee:</b> [quién usa a quién].</p>
+<p><b>Decisión de diseño:</b> [el patrón, si hay, y qué problema resuelve].</p>
+
+<h2>3. Las tablas</h2>
+<pre class="mermaid">
+erDiagram
+  deck ||--o{ word_card : "tiene"
+  deck {
+    int id PK
+    text name
+  }
+  word_card {
+    bigint id PK
+    int deck_id FK
+    text word
+  }
+</pre>
+<p><b>Cómo se lee:</b> [una raya es uno; el círculo con tres puntas, cero o muchos].</p>
+<p><b>Decisión de diseño:</b> [por qué ese dato va en esa tabla].</p>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+<script>
+  // Dibuja cada bloque. Si falta internet o hay un error, lo avisa y deja el texto a la vista.
+  const aviso = document.getElementById('aviso');
+  if (!window.mermaid) aviso.hidden = false;
+  else {
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', themeVariables: { fontSize: '16px' }, sequence: { mirrorActors: false } });
+    mermaid.run().catch(e => { aviso.textContent = 'Un diagrama tiene un error: ' + (e.message || e.str || e); aviso.hidden = false; });
+  }
+</script>
+</body>
+</html>

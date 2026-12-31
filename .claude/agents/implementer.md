@@ -15,7 +15,11 @@ que correspondan, con estas diferencias:
   cumplir, pará y devolvé el problema. No improvises.
 - No edites `tasks.md`, `MEMORY.md` ni `docs/explicaciones/`: se
   completan en el cierre.
-- Nunca des por hecha una tarea con tests que fallan.
+- Antes de crear o cambiar clases, leé `diseno-de-codigo` y
+  `arquitectura-modulos`; antes de tocar tablas, `diseno-de-base`;
+  antes de guardar una clase con JPA, `orm-jpa`.
+- Nunca des por hecha una tarea con tests que fallan, ni cambies
+  `DesignRulesTest` o `ModuleBoundariesTest` para que pasen.
 - Si hay cambios visuales, comprobalos en el navegador, en celular y
   en escritorio.
 - No hagas commit al terminar, tampoco en un worktree: dejá los

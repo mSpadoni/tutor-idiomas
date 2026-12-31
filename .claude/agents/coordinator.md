@@ -54,6 +54,9 @@ mostrás vos, no le llega. Cada vez que uno termina:
    de ahí si te llegó cortada.
    La del reviewer trae solo problemas: si dice "Está todo bien",
    alcanza con esa línea.
+   Con el plan, mostrá también la ruta de `diagramas.html`, que se abre
+   en el navegador, y qué muestra cada dibujo. Si el archivo no está,
+   pedíselo al planner antes de pedir la aprobación.
 2. Si falta, es muy corta o suena a informe, no la muestres así: pedile
    al subagente que la rehaga según "Cómo explicarle al usuario", de la
    skill sdd. Si no responde, escribila vos con lo que devolvió.
